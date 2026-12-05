@@ -2,19 +2,28 @@ package com.itismob.s03.group2.KaBarangay.activities;
 
 import android.app.DatePickerDialog;
 import android.content.Intent;
+import android.graphics.Color;
+import android.graphics.drawable.GradientDrawable;
 import android.net.Uri;
 import android.os.Bundle;
 import android.text.Editable;
 import android.text.TextWatcher;
+import android.view.Gravity;
+import android.view.View;
 import android.widget.ArrayAdapter;
 import android.widget.CheckBox;
 import android.widget.EditText;
+import android.widget.FrameLayout;
+import android.widget.HorizontalScrollView;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.RelativeLayout;
 import android.widget.Spinner;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 
@@ -25,22 +34,61 @@ import com.itismob.s03.group2.KaBarangay.session.SessionManager;
 
 import org.json.JSONObject;
 
+import java.util.ArrayList;
 import java.util.Calendar;
+import java.util.List;
 import java.util.Locale;
 
 public class ComplaintActivity extends AppCompatActivity {
 
     private static final String SUBMIT_LABEL = "Ipasa ang Reklamo (Submit Complaint)";
+    private static final int MAX_IMAGES = 5;
 
     private EditText etFirstName, etLastName, etPhone, etEmail, etIncidentDate, etDescription;
     private Spinner spComplaintType;
     private CheckBox cbDataPrivacy;
-    private TextView tvCharCounter, btnBack, btnCallHotline;
+    private TextView tvCharCounter, btnBack, btnCallHotline, tvUploadTitle, tvUploadSubtitle;
     private RelativeLayout btnDatePicker;
-    private LinearLayout btnUploadMedia;
+    private LinearLayout btnUploadMedia, llSelectedImages;
+    private HorizontalScrollView hsvSelectedImages;
     private MaterialButton btnSubmit;
 
     private SessionManager sessionManager;
+    private final List<Uri> selectedImageUris = new ArrayList<>();
+
+    private final ActivityResultLauncher<String> pickImagesLauncher =
+            registerForActivityResult(new ActivityResultContracts.GetMultipleContents(), uris -> {
+                if (uris == null || uris.isEmpty()) return;
+
+                boolean skippedLimit = false;
+                boolean skippedType = false;
+
+                for (Uri uri : uris) {
+                    if (selectedImageUris.size() >= MAX_IMAGES) {
+                        skippedLimit = true;
+                        break;
+                    }
+                    if (selectedImageUris.contains(uri)) continue;
+
+                    String mimeType = getContentResolver().getType(uri);
+                    if (!"image/jpeg".equals(mimeType)
+                            && !"image/png".equals(mimeType)
+                            && !"image/webp".equals(mimeType)) {
+                        skippedType = true;
+                        continue;
+                    }
+
+                    selectedImageUris.add(uri);
+                }
+
+                renderSelectedImages();
+
+                if (skippedLimit) {
+                    Toast.makeText(this, "Hanggang 5 larawan lamang ang maaaring i-attach.", Toast.LENGTH_SHORT).show();
+                } else if (skippedType) {
+                    Toast.makeText(this, "JPG, PNG, o WebP lamang ang tinatanggap.", Toast.LENGTH_SHORT).show();
+                }
+            });
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -68,6 +116,10 @@ public class ComplaintActivity extends AppCompatActivity {
         btnBack = findViewById(R.id.btnBack);
         btnDatePicker = findViewById(R.id.btnDatePicker);
         btnUploadMedia = findViewById(R.id.btnUploadMedia);
+        tvUploadTitle = findViewById(R.id.tvUploadTitle);
+        tvUploadSubtitle = findViewById(R.id.tvUploadSubtitle);
+        hsvSelectedImages = findViewById(R.id.hsvSelectedImages);
+        llSelectedImages = findViewById(R.id.llSelectedImages);
         btnSubmit = findViewById(R.id.btnSubmit);
         btnCallHotline = findViewById(R.id.btnCallHotline);
 
@@ -131,13 +183,13 @@ public class ComplaintActivity extends AppCompatActivity {
             public void afterTextChanged(Editable s) {}
         });
 
-        btnUploadMedia.setOnClickListener(v ->
-                Toast.makeText(
-                        this,
-                        "Ang mga larawan o dokumento ay maaaring iprisinta nang personal sa Lupon sa oras ng pagdinig.",
-                        Toast.LENGTH_LONG
-                ).show()
-        );
+        btnUploadMedia.setOnClickListener(v -> {
+            if (selectedImageUris.size() >= MAX_IMAGES) {
+                Toast.makeText(this, "Naabot na ang maximum na 5 larawan. Mag-alis muna kung nais magpalit.", Toast.LENGTH_SHORT).show();
+                return;
+            }
+            pickImagesLauncher.launch("image/*");
+        });
 
         btnSubmit.setOnClickListener(v -> validateAndSubmit());
 
@@ -146,6 +198,71 @@ public class ComplaintActivity extends AppCompatActivity {
             callIntent.setData(Uri.parse("tel:8700112"));
             startActivity(callIntent);
         });
+    }
+
+    private void renderSelectedImages() {
+        int count = selectedImageUris.size();
+        tvUploadTitle.setText("Mag-attach ng Larawan (" + count + " / " + MAX_IMAGES + ")");
+        tvUploadSubtitle.setText(count >= MAX_IMAGES
+                ? "Maximum na 5 larawan ang nakalakip. Pindutin ang X upang mag-alis."
+                : "Tumatanggap ng JPG, PNG, o WebP (Hanggang 5 larawan, max 5MB bawat isa)");
+
+        llSelectedImages.removeAllViews();
+        if (count == 0) {
+            hsvSelectedImages.setVisibility(View.GONE);
+            return;
+        }
+
+        hsvSelectedImages.setVisibility(View.VISIBLE);
+        int sizePx = dpToPx(76);
+        int marginPx = dpToPx(8);
+        int badgePx = dpToPx(22);
+
+        for (int i = 0; i < count; i++) {
+            final int index = i;
+            Uri uri = selectedImageUris.get(i);
+
+            FrameLayout container = new FrameLayout(this);
+            LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(sizePx, sizePx);
+            if (i < count - 1) params.setMarginEnd(marginPx);
+            container.setLayoutParams(params);
+
+            ImageView thumb = new ImageView(this);
+            thumb.setLayoutParams(new FrameLayout.LayoutParams(
+                    FrameLayout.LayoutParams.MATCH_PARENT,
+                    FrameLayout.LayoutParams.MATCH_PARENT
+            ));
+            thumb.setScaleType(ImageView.ScaleType.CENTER_CROP);
+            thumb.setImageURI(uri);
+            container.addView(thumb);
+
+            TextView btnRemove = new TextView(this);
+            FrameLayout.LayoutParams badgeParams = new FrameLayout.LayoutParams(badgePx, badgePx);
+            badgeParams.gravity = Gravity.TOP | Gravity.END;
+            badgeParams.setMargins(0, dpToPx(3), dpToPx(3), 0);
+            btnRemove.setLayoutParams(badgeParams);
+            btnRemove.setText("✕");
+            btnRemove.setTextColor(Color.WHITE);
+            btnRemove.setTextSize(11f);
+            btnRemove.setGravity(Gravity.CENTER);
+
+            GradientDrawable badgeBg = new GradientDrawable();
+            badgeBg.setShape(GradientDrawable.OVAL);
+            badgeBg.setColor(Color.parseColor("#8B3A22"));
+            btnRemove.setBackground(badgeBg);
+
+            btnRemove.setOnClickListener(v -> {
+                selectedImageUris.remove(index);
+                renderSelectedImages();
+            });
+            container.addView(btnRemove);
+
+            llSelectedImages.addView(container);
+        }
+    }
+
+    private int dpToPx(int dp) {
+        return Math.round(dp * getResources().getDisplayMetrics().density);
     }
 
     private void showDatePicker() {
@@ -220,7 +337,7 @@ public class ComplaintActivity extends AppCompatActivity {
 
         setSubmitting(true);
 
-        ApiClient.createComplaint(complaintType, formattedDescription, token, new ApiClient.Callback() {
+        ApiClient.createComplaint(this, complaintType, formattedDescription, selectedImageUris, token, new ApiClient.Callback() {
             @Override
             public void onSuccess(JSONObject body) {
                 if (isFinishing() || isDestroyed()) return;
