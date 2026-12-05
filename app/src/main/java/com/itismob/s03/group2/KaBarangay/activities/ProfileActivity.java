@@ -1,11 +1,13 @@
 package com.itismob.s03.group2.KaBarangay.activities;
 
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.database.Cursor;
 import android.net.Uri;
 import android.os.Bundle;
 import android.provider.OpenableColumns;
 import android.view.View;
+import android.widget.EditText;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
@@ -32,12 +34,18 @@ import org.json.JSONObject;
 public class ProfileActivity extends AppCompatActivity {
 
     private LinearLayout navSaklolo, navTahanan;
-    private TextView btnViewID, btnReplaceID, btnOfficeSchedule;
+    private TextView btnViewID, btnReplaceID, btnOfficeSchedule, btnEditCensus;
     private TextView tvProfileDocType, tvProfileDocRef, tvProfileDocStatus;
     private TextView tvUploadedFileName, tvUploadedFileDetails;
+    private TextView tvAddress, tvPhone, tvCivilStatus, tvBirthDate, tvResidencyDuration;
+    private View flAvatarFrame;
+    private ImageView ivProfilePicture;
     private MaterialButton btnUploadID;
     private ActivityResultLauncher<Intent> idPickerLauncher;
+    private ActivityResultLauncher<Intent> avatarPickerLauncher;
     private Uri lastPickedIdUri = null;
+
+    private static final String PREFS_CENSUS = "kabarangay_census";
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -55,9 +63,29 @@ public class ProfileActivity extends AppCompatActivity {
         }
 
         setupIdPicker();
+        setupAvatarPicker();
         initViews();
         setupTopAndBottomBar();
         setupListeners();
+    }
+
+    private void setupAvatarPicker() {
+        avatarPickerLauncher = registerForActivityResult(
+                new ActivityResultContracts.StartActivityForResult(),
+                result -> {
+                    if (result.getResultCode() == RESULT_OK && result.getData() != null && result.getData().getData() != null) {
+                        Uri avatarUri = result.getData().getData();
+                        if (ivProfilePicture != null) {
+                            ivProfilePicture.setImageURI(avatarUri);
+                        }
+                        getSharedPreferences(PREFS_CENSUS, MODE_PRIVATE)
+                                .edit()
+                                .putString("avatar_uri", avatarUri.toString())
+                                .apply();
+                        Toast.makeText(this, "Matagumpay na na-update ang larawan ng profile!", Toast.LENGTH_SHORT).show();
+                    }
+                }
+        );
     }
 
     private void setupIdPicker() {
@@ -124,6 +152,38 @@ public class ProfileActivity extends AppCompatActivity {
         tvProfileDocStatus = findViewById(R.id.tvProfileDocStatus);
         tvUploadedFileName = findViewById(R.id.tvUploadedFileName);
         tvUploadedFileDetails = findViewById(R.id.tvUploadedFileDetails);
+
+        flAvatarFrame = findViewById(R.id.flAvatarFrame);
+        ivProfilePicture = findViewById(R.id.ivProfilePicture);
+        btnEditCensus = findViewById(R.id.btnEditCensus);
+        tvAddress = findViewById(R.id.tvAddress);
+        tvPhone = findViewById(R.id.tvPhone);
+        tvCivilStatus = findViewById(R.id.tvCivilStatus);
+        tvBirthDate = findViewById(R.id.tvBirthDate);
+        tvResidencyDuration = findViewById(R.id.tvResidencyDuration);
+
+        SharedPreferences prefs = getSharedPreferences(PREFS_CENSUS, MODE_PRIVATE);
+
+        // Load saved Avatar if exists
+        String savedAvatar = prefs.getString("avatar_uri", null);
+        if (savedAvatar != null && ivProfilePicture != null) {
+            try {
+                ivProfilePicture.setImageURI(Uri.parse(savedAvatar));
+            } catch (Exception ignored) {}
+        }
+
+        // Load saved Census records
+        String savedAddr = prefs.getString("address", null);
+        String savedPhone = prefs.getString("phone", null);
+        String savedCivil = prefs.getString("civil_status", null);
+        String savedBirth = prefs.getString("birth_date", null);
+        String savedResidency = prefs.getString("residency_duration", null);
+
+        if (savedAddr != null && tvAddress != null) tvAddress.setText(savedAddr);
+        if (savedPhone != null && tvPhone != null) tvPhone.setText(savedPhone);
+        if (savedCivil != null && tvCivilStatus != null) tvCivilStatus.setText(savedCivil);
+        if (savedBirth != null && tvBirthDate != null) tvBirthDate.setText(savedBirth);
+        if (savedResidency != null && tvResidencyDuration != null) tvResidencyDuration.setText(savedResidency);
 
         TextView tvFullName = findViewById(R.id.tvFullName);
         TextView tvResidentId = findViewById(R.id.tvResidentId);
@@ -273,6 +333,19 @@ public class ProfileActivity extends AppCompatActivity {
     }
 
     private void setupListeners() {
+        // Avatar Profile Picture Click
+        if (flAvatarFrame != null) {
+            flAvatarFrame.setOnClickListener(v -> openAvatarPicker());
+        }
+        if (ivProfilePicture != null) {
+            ivProfilePicture.setOnClickListener(v -> openAvatarPicker());
+        }
+
+        // Edit Census Record
+        if (btnEditCensus != null) {
+            btnEditCensus.setOnClickListener(v -> showEditCensusDialog());
+        }
+
         // Bottom Navigation: Saklolo (Hotlines)
         if (navSaklolo != null) {
             navSaklolo.setOnClickListener(v -> 
@@ -308,6 +381,72 @@ public class ProfileActivity extends AppCompatActivity {
                 Toast.makeText(this, "Bukas ang Desk 2 Lunes - Biyernes, 8:00 AM - 5:00 PM", Toast.LENGTH_LONG).show()
             );
         }
+    }
+
+    private void openAvatarPicker() {
+        Intent intent = new Intent(Intent.ACTION_GET_CONTENT);
+        intent.setType("image/*");
+        if (avatarPickerLauncher != null) {
+            avatarPickerLauncher.launch(Intent.createChooser(intent, "Pumili ng Larawan ng Profile"));
+        }
+    }
+
+    private void showEditCensusDialog() {
+        AlertDialog.Builder builder = new AlertDialog.Builder(this);
+        builder.setTitle("I-edit ang Impormasyon ng Mamamayan");
+
+        LinearLayout container = new LinearLayout(this);
+        container.setOrientation(LinearLayout.VERTICAL);
+        container.setPadding(40, 20, 40, 20);
+
+        final EditText etAddr = createDialogInput("Rehistradong Tirahan", tvAddress != null ? tvAddress.getText().toString() : "");
+        final EditText etPhoneNum = createDialogInput("Numero ng Telepono", tvPhone != null ? tvPhone.getText().toString() : "");
+        final EditText etCivil = createDialogInput("Katayang Sibil", tvCivilStatus != null ? tvCivilStatus.getText().toString() : "");
+        final EditText etBirth = createDialogInput("Araw ng Kapanganakan", tvBirthDate != null ? tvBirthDate.getText().toString() : "");
+        final EditText etResidency = createDialogInput("Taon sa Barangay", tvResidencyDuration != null ? tvResidencyDuration.getText().toString() : "");
+
+        container.addView(etAddr);
+        container.addView(etPhoneNum);
+        container.addView(etCivil);
+        container.addView(etBirth);
+        container.addView(etResidency);
+
+        builder.setView(container);
+        builder.setPositiveButton("I-save", (dialog, which) -> {
+            String newAddr = etAddr.getText().toString().trim();
+            String newPhone = etPhoneNum.getText().toString().trim();
+            String newCivil = etCivil.getText().toString().trim();
+            String newBirth = etBirth.getText().toString().trim();
+            String newResidency = etResidency.getText().toString().trim();
+
+            if (!newAddr.isEmpty() && tvAddress != null) tvAddress.setText(newAddr);
+            if (!newPhone.isEmpty() && tvPhone != null) tvPhone.setText(newPhone);
+            if (!newCivil.isEmpty() && tvCivilStatus != null) tvCivilStatus.setText(newCivil);
+            if (!newBirth.isEmpty() && tvBirthDate != null) tvBirthDate.setText(newBirth);
+            if (!newResidency.isEmpty() && tvResidencyDuration != null) tvResidencyDuration.setText(newResidency);
+
+            getSharedPreferences(PREFS_CENSUS, MODE_PRIVATE)
+                    .edit()
+                    .putString("address", newAddr)
+                    .putString("phone", newPhone)
+                    .putString("civil_status", newCivil)
+                    .putString("birth_date", newBirth)
+                    .putString("residency_duration", newResidency)
+                    .apply();
+
+            Toast.makeText(this, "Matagumpay na na-update ang Sensus!", Toast.LENGTH_SHORT).show();
+        });
+        builder.setNegativeButton("Kanselahin", (dialog, which) -> dialog.dismiss());
+        builder.show();
+    }
+
+    private EditText createDialogInput(String hint, String initialValue) {
+        EditText editText = new EditText(this);
+        editText.setHint(hint);
+        editText.setText(initialValue);
+        editText.setTextSize(13);
+        editText.setPadding(20, 16, 20, 16);
+        return editText;
     }
 
     private void showIdPreviewDialog() {

@@ -95,10 +95,13 @@
 
                 <!-- Avatar Profile Frame -->
                 <FrameLayout
+                    android:id="@+id/flAvatarFrame"
                     android:layout_width="80dp"
                     android:layout_height="80dp"
                     android:background="@drawable/bg_circle_icon"
                     android:backgroundTint="@color/white"
+                    android:clickable="true"
+                    android:focusable="true"
                     android:padding="3dp">
 
                     <ImageView
@@ -254,13 +257,20 @@
                 </LinearLayout>
 
                 <TextView
+                    android:id="@+id/btnEditCensus"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_alignParentEnd="true"
                     android:layout_centerVertical="true"
-                    android:text="Talaan ng Sensus 2024"
-                    android:textColor="#7A726A"
-                    android:textSize="11sp"
+                    android:background="@drawable/bg_badge"
+                    android:backgroundTint="#2B5844"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:paddingHorizontal="10dp"
+                    android:paddingVertical="4dp"
+                    android:text="✏️ I-edit ang Sensus"
+                    android:textColor="@color/white"
+                    android:textSize="10sp"
                     android:textStyle="bold" />
             </RelativeLayout>
 
