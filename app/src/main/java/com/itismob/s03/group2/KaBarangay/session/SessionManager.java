@@ -19,6 +19,7 @@ public class SessionManager {
     private static final String KEY_FIRST_NAME = "first_name";
     private static final String KEY_LAST_NAME = "last_name";
     private static final String KEY_EMAIL = "email";
+    private static final String KEY_VERIFIED = "is_verified";
     private static final String KEY_REMEMBER = "remember_me";
 
     private final SharedPreferences prefs;
@@ -34,6 +35,7 @@ public class SessionManager {
                 .putString(KEY_FIRST_NAME, citizen.getFirstName())
                 .putString(KEY_LAST_NAME, citizen.getLastName())
                 .putString(KEY_EMAIL, citizen.getEmail())
+                .putBoolean(KEY_VERIFIED, citizen.isVerified())
                 .putBoolean(KEY_REMEMBER, remember)
                 .apply();
     }
@@ -49,6 +51,7 @@ public class SessionManager {
     public String getEmail() { return prefs.getString(KEY_EMAIL, ""); }
     public String getFirstName() { return prefs.getString(KEY_FIRST_NAME, ""); }
     public String getLastName() { return prefs.getString(KEY_LAST_NAME, ""); }
+    public boolean isVerified() { return prefs.getBoolean(KEY_VERIFIED, false); }
 
     public String getFullName() {
         return (prefs.getString(KEY_FIRST_NAME, "") + " " + prefs.getString(KEY_LAST_NAME, "")).trim();

@@ -14,6 +14,7 @@ import android.widget.Toast;
 import androidx.activity.EdgeToEdge;
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
+import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.content.ContextCompat;
 import androidx.core.graphics.Insets;
@@ -36,6 +37,7 @@ public class ProfileActivity extends AppCompatActivity {
     private TextView tvUploadedFileName, tvUploadedFileDetails;
     private MaterialButton btnUploadID;
     private ActivityResultLauncher<Intent> idPickerLauncher;
+    private Uri lastPickedIdUri = null;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -64,6 +66,7 @@ public class ProfileActivity extends AppCompatActivity {
                 result -> {
                     if (result.getResultCode() == RESULT_OK && result.getData() != null && result.getData().getData() != null) {
                         Uri uri = result.getData().getData();
+                        lastPickedIdUri = uri;
                         String fileName = getFileNameFromUri(uri);
 
                         if (tvUploadedFileName != null) {
@@ -138,6 +141,42 @@ public class ProfileActivity extends AppCompatActivity {
                 tvResidentId.setText("Citizen ID: " + citizenId);
             } else if (email != null && !email.trim().isEmpty()) {
                 tvResidentId.setText(email);
+            }
+        }
+
+        // Apply verification status dynamically based on session/database isVerified value
+        boolean isVerified = session.isVerified();
+        View llVerificationBanner = findViewById(R.id.llVerificationBanner);
+        TextView tvVerificationText = findViewById(R.id.tvVerificationText);
+        TextView tvVerificationStepTag = findViewById(R.id.tvVerificationStepTag);
+        TextView tvHeroStatusTag = findViewById(R.id.tvHeroStatusTag);
+        TextView tvAccountStatusText = findViewById(R.id.tvAccountStatusText);
+        TextView tvIdReviewTag = findViewById(R.id.tvIdReviewTag);
+
+        if (isVerified) {
+            if (llVerificationBanner != null) {
+                llVerificationBanner.setBackgroundTintList(ContextCompat.getColorStateList(this, R.color.nav_green_active));
+            }
+            if (tvVerificationText != null) {
+                tvVerificationText.setText("Beripikado: Nakumpleto na ang beripikasyon ng mamamayan.");
+                tvVerificationText.setTextColor(ContextCompat.getColor(this, R.color.white));
+            }
+            if (tvVerificationStepTag != null) {
+                tvVerificationStepTag.setText("Verified");
+                tvVerificationStepTag.setBackgroundTintList(ContextCompat.getColorStateList(this, R.color.white));
+                tvVerificationStepTag.setTextColor(ContextCompat.getColor(this, R.color.nav_green_active));
+            }
+            if (tvHeroStatusTag != null) {
+                tvHeroStatusTag.setText("BERIPIKADONG MAMAMAYAN");
+                tvHeroStatusTag.setBackgroundTintList(ContextCompat.getColorStateList(this, R.color.nav_green_active));
+            }
+            if (tvAccountStatusText != null) {
+                tvAccountStatusText.setText("Verified Resident");
+            }
+            if (tvIdReviewTag != null) {
+                tvIdReviewTag.setText("● Verified");
+                tvIdReviewTag.setBackgroundTintList(ContextCompat.getColorStateList(this, R.color.nav_green_active));
+                tvIdReviewTag.setTextColor(ContextCompat.getColor(this, R.color.white));
             }
         }
     }
@@ -250,10 +289,7 @@ public class ProfileActivity extends AppCompatActivity {
 
         // Action: View Uploaded ID
         if (btnViewID != null) {
-            btnViewID.setOnClickListener(v -> {
-                String currentFile = (tvUploadedFileName != null) ? tvUploadedFileName.getText().toString() : "PhilID_DelaCruz";
-                Toast.makeText(this, "Ipinapakita ang naipasa na " + currentFile, Toast.LENGTH_SHORT).show();
-            });
+            btnViewID.setOnClickListener(v -> showIdPreviewDialog());
         }
 
         // Action: Replace Uploaded ID
@@ -272,6 +308,28 @@ public class ProfileActivity extends AppCompatActivity {
                 Toast.makeText(this, "Bukas ang Desk 2 Lunes - Biyernes, 8:00 AM - 5:00 PM", Toast.LENGTH_LONG).show()
             );
         }
+    }
+
+    private void showIdPreviewDialog() {
+        String fileName = (tvUploadedFileName != null) ? tvUploadedFileName.getText().toString() : "PhilID_DelaCruz";
+
+        AlertDialog.Builder builder = new AlertDialog.Builder(this);
+        builder.setTitle("Naipasa na ID: " + fileName);
+
+        ImageView imageView = new ImageView(this);
+        imageView.setPadding(32, 32, 32, 32);
+        imageView.setAdjustViewBounds(true);
+        imageView.setScaleType(ImageView.ScaleType.FIT_CENTER);
+
+        if (lastPickedIdUri != null) {
+            imageView.setImageURI(lastPickedIdUri);
+        } else {
+            imageView.setImageResource(R.drawable.ic_resident_id);
+        }
+
+        builder.setView(imageView);
+        builder.setPositiveButton("Isara", (dialog, which) -> dialog.dismiss());
+        builder.show();
     }
 
     private void openIdPicker() {
