@@ -1,7 +1,10 @@
 package com.itismob.s03.group2.KaBarangay.activities;
 
 import android.content.Intent;
+import android.database.Cursor;
+import android.net.Uri;
 import android.os.Bundle;
+import android.provider.OpenableColumns;
 import android.view.View;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
@@ -9,6 +12,8 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.activity.EdgeToEdge;
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.content.ContextCompat;
 import androidx.core.graphics.Insets;
@@ -28,7 +33,9 @@ public class ProfileActivity extends AppCompatActivity {
     private LinearLayout navSaklolo, navTahanan;
     private TextView btnViewID, btnReplaceID, btnOfficeSchedule;
     private TextView tvProfileDocType, tvProfileDocRef, tvProfileDocStatus;
+    private TextView tvUploadedFileName, tvUploadedFileDetails;
     private MaterialButton btnUploadID;
+    private ActivityResultLauncher<Intent> idPickerLauncher;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -45,9 +52,54 @@ public class ProfileActivity extends AppCompatActivity {
             });
         }
 
+        setupIdPicker();
         initViews();
         setupTopAndBottomBar();
         setupListeners();
+    }
+
+    private void setupIdPicker() {
+        idPickerLauncher = registerForActivityResult(
+                new ActivityResultContracts.StartActivityForResult(),
+                result -> {
+                    if (result.getResultCode() == RESULT_OK && result.getData() != null && result.getData().getData() != null) {
+                        Uri uri = result.getData().getData();
+                        String fileName = getFileNameFromUri(uri);
+
+                        if (tvUploadedFileName != null) {
+                            tvUploadedFileName.setText(fileName);
+                        }
+                        if (tvUploadedFileDetails != null) {
+                            tvUploadedFileDetails.setText("Naipasa: Ngayong araw · Handa sa beripikasyon");
+                        }
+                        Toast.makeText(this, "Matagumpay na napili ang " + fileName + "!", Toast.LENGTH_LONG).show();
+                    }
+                }
+        );
+    }
+
+    private String getFileNameFromUri(Uri uri) {
+        String result = null;
+        if ("content".equals(uri.getScheme())) {
+            try (Cursor cursor = getContentResolver().query(uri, null, null, null, null)) {
+                if (cursor != null && cursor.moveToFirst()) {
+                    int nameIndex = cursor.getColumnIndex(OpenableColumns.DISPLAY_NAME);
+                    if (nameIndex >= 0) {
+                        result = cursor.getString(nameIndex);
+                    }
+                }
+            } catch (Exception ignored) {}
+        }
+        if (result == null) {
+            result = uri.getPath();
+            if (result != null) {
+                int cut = result.lastIndexOf('/');
+                if (cut != -1) {
+                    result = result.substring(cut + 1);
+                }
+            }
+        }
+        return result != null ? result : "Naipasa_Valid_ID.jpg";
     }
 
     @Override
@@ -67,6 +119,8 @@ public class ProfileActivity extends AppCompatActivity {
         tvProfileDocType = findViewById(R.id.tvProfileDocType);
         tvProfileDocRef = findViewById(R.id.tvProfileDocRef);
         tvProfileDocStatus = findViewById(R.id.tvProfileDocStatus);
+        tvUploadedFileName = findViewById(R.id.tvUploadedFileName);
+        tvUploadedFileDetails = findViewById(R.id.tvUploadedFileDetails);
 
         TextView tvFullName = findViewById(R.id.tvFullName);
         TextView tvResidentId = findViewById(R.id.tvResidentId);
@@ -196,27 +250,20 @@ public class ProfileActivity extends AppCompatActivity {
 
         // Action: View Uploaded ID
         if (btnViewID != null) {
-            btnViewID.setOnClickListener(v -> 
-                Toast.makeText(this, "Ipinapakita ang naipasa na PhilID_DelaCruz", Toast.LENGTH_SHORT).show()
-            );
+            btnViewID.setOnClickListener(v -> {
+                String currentFile = (tvUploadedFileName != null) ? tvUploadedFileName.getText().toString() : "PhilID_DelaCruz";
+                Toast.makeText(this, "Ipinapakita ang naipasa na " + currentFile, Toast.LENGTH_SHORT).show();
+            });
         }
 
         // Action: Replace Uploaded ID
         if (btnReplaceID != null) {
-            btnReplaceID.setOnClickListener(v -> {
-                Intent intent = new Intent(Intent.ACTION_GET_CONTENT);
-                intent.setType("image/*");
-                startActivity(Intent.createChooser(intent, "Pumili ng Bagong ID Document"));
-            });
+            btnReplaceID.setOnClickListener(v -> openIdPicker());
         }
 
         // Action: Upload Valid ID Button
         if (btnUploadID != null) {
-            btnUploadID.setOnClickListener(v -> {
-                Intent intent = new Intent(Intent.ACTION_GET_CONTENT);
-                intent.setType("image/*");
-                startActivity(Intent.createChooser(intent, "Pumili ng Valid ID File"));
-            });
+            btnUploadID.setOnClickListener(v -> openIdPicker());
         }
 
         // Action: Office Schedule Information
@@ -224,6 +271,16 @@ public class ProfileActivity extends AppCompatActivity {
             btnOfficeSchedule.setOnClickListener(v -> 
                 Toast.makeText(this, "Bukas ang Desk 2 Lunes - Biyernes, 8:00 AM - 5:00 PM", Toast.LENGTH_LONG).show()
             );
+        }
+    }
+
+    private void openIdPicker() {
+        Intent intent = new Intent(Intent.ACTION_GET_CONTENT);
+        intent.setType("image/*");
+        String[] mimeTypes = {"image/jpeg", "image/png", "application/pdf"};
+        intent.putExtra(Intent.EXTRA_MIME_TYPES, mimeTypes);
+        if (idPickerLauncher != null) {
+            idPickerLauncher.launch(Intent.createChooser(intent, "Pumili ng Valid ID File"));
         }
     }
 }
