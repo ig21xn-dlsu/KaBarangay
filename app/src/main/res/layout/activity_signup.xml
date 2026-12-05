@@ -1,10 +1,326 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
-    xmlns:tools="http://schemas.android.com/tools"
-    android:id="@+id/main"
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    tools:context=".activities.SignupActivity">
+    android:background="@color/itismob_bg"
+    android:fillViewport="true">
 
-</androidx.constraintlayout.widget.ConstraintLayout>
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_horizontal"
+        android:orientation="vertical"
+        android:padding="20dp">
+
+        <!-- PLACEHOLDER LOGO -->
+        <ImageView
+            android:id="@+id/activity_signup_iv_logo"
+            android:layout_width="80dp"
+            android:layout_height="80dp"
+            android:background="@drawable/bg_logo_ring"
+            android:contentDescription="@string/app_name"
+            android:padding="6dp"
+            android:src="@drawable/ic_logo_placeholder" />
+
+        <TextView
+            android:id="@+id/activity_signup_tv_barangay_name"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:text="@string/barangay_name"
+            android:textColor="@color/itismob_green"
+            android:textSize="22sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/activity_signup_tv_title"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:gravity="center"
+            android:text="@string/signup_title"
+            android:textColor="@color/itismob_green"
+            android:textSize="14sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/activity_signup_tv_subtitle"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:layout_marginBottom="20dp"
+            android:gravity="center"
+            android:text="@string/signup_subtitle"
+            android:textColor="@color/itismob_text_muted"
+            android:textSize="13sp" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="@drawable/bg_card"
+            android:orientation="vertical"
+            android:padding="16dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+                <TextView
+                    android:id="@+id/activity_signup_tv_label_full_name"
+                    style="@style/FieldLabel"
+                    android:text="@string/signup_label_full_name" />
+                <TextView
+                    android:id="@+id/activity_signup_tv_badge_full_name"
+                    style="@style/BadgeRequired" />
+            </LinearLayout>
+
+            <LinearLayout style="@style/InputRow">
+                <ImageView
+                    style="@style/InputIcon"
+                    android:contentDescription="@null"
+                    android:src="@drawable/ic_person" />
+                <EditText
+                    android:id="@+id/activity_signup_et_full_name"
+                    style="@style/InputText"
+                    android:autofillHints="name"
+                    android:hint="@string/signup_hint_full_name"
+                    android:imeOptions="actionNext"
+                    android:inputType="textPersonName|textCapWords" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+                <TextView
+                    android:id="@+id/activity_signup_tv_label_email"
+                    style="@style/FieldLabel"
+                    android:text="@string/signup_label_email" />
+                <TextView
+                    android:id="@+id/activity_signup_tv_badge_email"
+                    style="@style/BadgeRequired" />
+            </LinearLayout>
+
+            <LinearLayout style="@style/InputRow">
+                <ImageView
+                    style="@style/InputIcon"
+                    android:contentDescription="@null"
+                    android:src="@drawable/ic_email" />
+                <EditText
+                    android:id="@+id/activity_signup_et_email"
+                    style="@style/InputText"
+                    android:autofillHints="emailAddress"
+                    android:hint="@string/signup_hint_email"
+                    android:imeOptions="actionNext"
+                    android:inputType="textEmailAddress" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+                <TextView
+                    android:id="@+id/activity_signup_tv_label_phone"
+                    style="@style/FieldLabel"
+                    android:text="@string/signup_label_phone" />
+                <TextView
+                    android:id="@+id/activity_signup_tv_badge_phone"
+                    style="@style/BadgeRequired" />
+            </LinearLayout>
+
+            <LinearLayout style="@style/InputRow">
+                <ImageView
+                    style="@style/InputIcon"
+                    android:contentDescription="@null"
+                    android:src="@drawable/ic_phone" />
+                <EditText
+                    android:id="@+id/activity_signup_et_phone"
+                    style="@style/InputText"
+                    android:autofillHints="phone"
+                    android:hint="@string/signup_hint_phone"
+                    android:imeOptions="actionNext"
+                    android:inputType="phone" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+                <TextView
+                    android:id="@+id/activity_signup_tv_label_purok"
+                    style="@style/FieldLabel"
+                    android:text="@string/signup_label_purok" />
+                <TextView
+                    android:id="@+id/activity_signup_tv_badge_purok"
+                    style="@style/BadgeOptional" />
+            </LinearLayout>
+
+            <LinearLayout style="@style/InputRow">
+                <ImageView
+                    style="@style/InputIcon"
+                    android:contentDescription="@null"
+                    android:src="@drawable/ic_location" />
+                <EditText
+                    android:id="@+id/activity_signup_et_purok"
+                    style="@style/InputText"
+                    android:autofillHints="postalAddress"
+                    android:hint="@string/signup_hint_purok"
+                    android:imeOptions="actionNext"
+                    android:inputType="textPostalAddress" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+                <TextView
+                    android:id="@+id/activity_signup_tv_label_password"
+                    style="@style/FieldLabel"
+                    android:text="@string/signup_label_password" />
+                <TextView
+                    android:id="@+id/activity_signup_tv_badge_password"
+                    style="@style/BadgeRequired" />
+            </LinearLayout>
+
+            <LinearLayout style="@style/InputRow">
+                <ImageView
+                    style="@style/InputIcon"
+                    android:contentDescription="@null"
+                    android:src="@drawable/ic_lock" />
+                <EditText
+                    android:id="@+id/activity_signup_et_password"
+                    style="@style/InputText"
+                    android:autofillHints="newPassword"
+                    android:hint="••••••••••••"
+                    android:imeOptions="actionNext"
+                    android:inputType="textPassword" />
+                <ImageView
+                    android:id="@+id/activity_signup_iv_toggle_password"
+                    style="@style/ToggleIcon"
+                    android:contentDescription="@null" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+                <TextView
+                    android:id="@+id/activity_signup_tv_label_confirm_password"
+                    style="@style/FieldLabel"
+                    android:text="@string/signup_label_confirm_password" />
+                <TextView
+                    android:id="@+id/activity_signup_tv_badge_confirm_password"
+                    style="@style/BadgeRequired" />
+            </LinearLayout>
+
+            <LinearLayout style="@style/InputRow">
+                <ImageView
+                    style="@style/InputIcon"
+                    android:contentDescription="@null"
+                    android:src="@drawable/ic_lock" />
+                <EditText
+                    android:id="@+id/activity_signup_et_confirm_password"
+                    style="@style/InputText"
+                    android:autofillHints="newPassword"
+                    android:hint="••••••••••••"
+                    android:imeOptions="actionDone"
+                    android:inputType="textPassword" />
+                <ImageView
+                    android:id="@+id/activity_signup_iv_toggle_confirm_password"
+                    style="@style/ToggleIcon"
+                    android:contentDescription="@null" />
+            </LinearLayout>
+
+            <!-- Terms and conditions -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="@drawable/bg_terms"
+                android:orientation="horizontal"
+                android:padding="12dp">
+                <CheckBox
+                    android:id="@+id/activity_signup_chk_terms"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:buttonTint="@color/itismob_green"
+                    android:minWidth="0dp"
+                    android:minHeight="0dp" />
+                <TextView
+                    android:id="@+id/activity_signup_tv_terms"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="4dp"
+                    android:layout_weight="1"
+                    android:textColor="@color/itismob_text_muted"
+                    android:textSize="13sp" />
+            </LinearLayout>
+
+            <Button
+                android:id="@+id/activity_signup_btn_signup"
+                style="@style/PrimaryButton"
+                android:layout_marginTop="16dp"
+                android:drawableStart="@drawable/ic_person_add"
+                android:enabled="false"
+                android:text="@string/signup_button" />
+
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center_horizontal"
+                android:layout_marginTop="8dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+                <TextView
+                    android:id="@+id/activity_signup_tv_have_account"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/signup_have_account"
+                    android:textColor="@color/itismob_text_muted"
+                    android:textSize="13sp" />
+                <TextView
+                    android:id="@+id/activity_signup_tv_login"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:padding="8dp"
+                    android:text="@string/signup_login_link"
+                    android:textColor="@color/itismob_green"
+                    android:textSize="13sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:background="@drawable/bg_security"
+            android:orientation="vertical"
+            android:padding="16dp">
+            <TextView
+                android:id="@+id/activity_signup_tv_security_title"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:drawableStart="@drawable/ic_shield"
+                android:drawablePadding="6dp"
+                android:drawableTint="@color/itismob_green"
+                android:text="@string/security_title"
+                android:textColor="@color/itismob_green"
+                android:textSize="12sp"
+                android:textStyle="bold" />
+            <TextView
+                android:id="@+id/activity_signup_tv_security_message"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:text="@string/security_message_signup"
+                android:textColor="@color/itismob_text_muted"
+                android:textSize="12sp" />
+        </LinearLayout>
+    </LinearLayout>
+</ScrollView>

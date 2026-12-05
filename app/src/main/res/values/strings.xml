@@ -1,3 +1,72 @@
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">KaBarangay</string>
+    <string name="barangay_name">KaBarangay Portal</string>
+    <string name="badge_required">Kailangan</string>
+    <string name="badge_optional">Opsyonal</string>
+
+    <!-- Login -->
+    <string name="login_country_chip">REPUBLIKA NG PILIPINAS</string>
+    <string name="login_title">Mag-login sa Portal</string>
+    <string name="login_label_identifier">Email o Numero ng Telepono</string>
+    <string name="login_hint_identifier">hal. juan.delacruz@email.com o 0917XXXXXXX</string>
+    <string name="login_label_password">Password</string>
+    <string name="login_forgot_password">Nakalimutan ang password?</string>
+    <string name="login_remember_me">Tandaan ang aking account</string>
+    <string name="login_button">Mag-login (Sign In)</string>
+    <string name="login_or_continue">O MAGPATULOY GAMIT ANG</string>
+    <string name="login_google">Magpatuloy gamit ang Google</string>
+    <string name="login_no_account">Wala ka pang account?</string>
+    <string name="login_signup_link">Magparehistro rito</string>
+    <string name="login_error_identifier_empty">Ilagay ang email o numero ng telepono</string>
+    <string name="login_error_password_empty">Ilagay ang password</string>
+    <string name="login_error_invalid">Maling email/numero o password</string>
+    <string name="login_google_soon">Paparating pa lang ang Google sign-in</string>
+    <string name="login_forgot_soon">Paparating pa lang ang password reset</string>
+    <string name="login_signup_success">Matagumpay ang pagrehistro! Mag-login na.</string>
+
+    <!-- Signup -->
+    <string name="signup_title">Magparehistro sa Portal • Gumawa ng Account</string>
+    <string name="signup_subtitle">Sumali at magkaroon ng opisyal na access sa mga serbisyo, dokumento, at tulong pangkomunidad ng ITISMOB.</string>
+    <string name="signup_label_full_name">Buong Pangalan (Full Name)</string>
+    <string name="signup_hint_full_name">hal. Juan Dela Cruz</string>
+    <string name="signup_label_email">Email Address</string>
+    <string name="signup_hint_email">hal. juan.delacruz@email.com</string>
+    <string name="signup_label_phone">Numero ng Telepono (Mobile No.)</string>
+    <string name="signup_hint_phone">hal. 0917XXXXXXX</string>
+    <string name="signup_label_purok">Purok o Sona sa ITISMOB</string>
+    <string name="signup_hint_purok">hal. Purok 3, Katipunan St.</string>
+    <string name="signup_label_password">Password</string>
+    <string name="signup_label_confirm_password">Kumpirmahin ang Password</string>
+    <string name="signup_terms_prefix">Sumasang-ayon ako sa </string>
+    <string name="signup_terms_tos">Mga Tuntunin ng Paggamit</string>
+    <string name="signup_terms_middle"> (Terms of Service) at </string>
+    <string name="signup_terms_privacy">Patakaran sa Pagkapribado</string>
+    <string name="signup_terms_suffix"> (Privacy Policy) ng KaBarangay.</string>
+    <string name="signup_button">Magparehistro (Sign Up)</string>
+    <string name="signup_have_account">Mayroon ka nang account?</string>
+    <string name="signup_login_link">Mag-login rito</string>
+    <string name="signup_error_name">Ilagay ang iyong buong pangalan</string>
+    <string name="signup_error_email">Maglagay ng wastong email address</string>
+    <string name="signup_error_phone">Maglagay ng wastong numero (hal. 09171234567)</string>
+    <string name="signup_error_password_short">Hindi bababa sa 8 character ang password</string>
+    <string name="signup_error_password_mismatch">Hindi magkapareho ang mga password</string>
+    <string name="signup_error_email_taken">Nakarehistro na ang email na ito</string>
+    <string name="signup_error_phone_taken">Nakarehistro na ang numerong ito</string>
+    <string name="signup_error_terms">Kailangan mong sumang-ayon sa mga tuntunin</string>
+    <string name="signup_error_db">May problema sa pag-save ng account. Subukan muli.</string>
+    <string name="terms_dialog_tos_title">Mga Tuntunin ng Paggamit</string>
+    <string name="terms_dialog_privacy_title">Patakaran sa Pagkapribado</string>
+    <string name="terms_dialog_placeholder">Placeholder lang ito. Ilalagay dito ang opisyal na teksto ng KaBarangay.</string>
+    <string name="dialog_close">Isara</string>
+
+    <!-- Security note -->
+    <string name="security_title">LIGTAS AT BERIPIKADO</string>
+    <string name="security_message_signup">Protektado sa ilalim ng Republic Act 10173 (Data Privacy Act of 2012). Opsyonal na plataporma ng KaBarangay.</string>
+    <string name="security_message_login">Protektado sa ilalim ng Republic Act 10173 (Data Privacy Act of 2012). Opisyal na plataporma ng KaBarangay.</string>
+
+    <!-- Home placeholder -->
+    <string name="home_welcome">Maligayang pagdating, %1$s!</string>
+    <string name="home_placeholder_note">Placeholder ng User Home. Palitan ito ng tunay na home screen.</string>
+    <string name="home_logout">Mag-logout</string>
 </resources>

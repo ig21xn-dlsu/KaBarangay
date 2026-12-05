@@ -27,4 +27,12 @@
     <color name="itismob_stroke">#D8CFC0</color>
     <color name="itismob_card">#F5EFE6</color>
     <color name="itismob_input">#F8F5EF</color>
+
+    <color name="itismob_bg">#F8F5F0</color>
+    <color name="itismob_orange">#C8501F</color>
+    <color name="itismob_text">#1F2A24</color>
+    <color name="itismob_text_muted">#5F665F</color>
+    <color name="itismob_hint">#9A9A92</color>
+    <color name="itismob_icon">#8A8578</color>
+
 </resources>

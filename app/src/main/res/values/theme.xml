@@ -1,3 +1,95 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <style name="Theme.BarangayItismob" parent="Theme.AppCompat.Light.NoActionBar">
+        <item name="colorPrimary">@color/itismob_green</item>
+        <item name="colorPrimaryDark">@color/itismob_green_pressed</item>
+        <item name="colorAccent">@color/itismob_green</item>
+        <item name="colorControlActivated">@color/itismob_green</item>
+        <item name="android:windowBackground">@color/itismob_bg</item>
+        <item name="android:statusBarColor">@color/itismob_bg</item>
+        <item name="android:windowLightStatusBar">true</item>
+    </style>
+
+    <style name="FieldLabel">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:textColor">@color/itismob_text</item>
+        <item name="android:textSize">14sp</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+
+    <style name="BadgeRequired">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:background">@drawable/bg_badge_required</item>
+        <item name="android:paddingStart">8dp</item>
+        <item name="android:paddingEnd">8dp</item>
+        <item name="android:paddingTop">2dp</item>
+        <item name="android:paddingBottom">2dp</item>
+        <item name="android:text">@string/badge_required</item>
+        <item name="android:textColor">@color/itismob_orange</item>
+        <item name="android:textSize">11sp</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+
+    <style name="BadgeOptional" parent="BadgeRequired">
+        <item name="android:background">@drawable/bg_badge_optional</item>
+        <item name="android:text">@string/badge_optional</item>
+        <item name="android:textColor">@color/itismob_green</item>
+    </style>
+
+    <style name="InputRow">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">52dp</item>
+        <item name="android:layout_marginTop">6dp</item>
+        <item name="android:layout_marginBottom">16dp</item>
+        <item name="android:background">@drawable/bg_input</item>
+        <item name="android:gravity">center_vertical</item>
+        <item name="android:orientation">horizontal</item>
+        <item name="android:paddingStart">12dp</item>
+        <item name="android:paddingEnd">12dp</item>
+    </style>
+
+    <style name="InputIcon">
+        <item name="android:layout_width">20dp</item>
+        <item name="android:layout_height">20dp</item>
+        <item name="android:layout_marginEnd">10dp</item>
+        <item name="android:tint">@color/itismob_icon</item>
+    </style>
+
+    <style name="InputText">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">match_parent</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:background">@null</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:singleLine">true</item>
+        <item name="android:textColor">@color/itismob_text</item>
+        <item name="android:textColorHint">@color/itismob_hint</item>
+        <item name="android:textSize">14sp</item>
+    </style>
+
+    <style name="ToggleIcon">
+        <item name="android:layout_width">40dp</item>
+        <item name="android:layout_height">40dp</item>
+        <item name="android:padding">10dp</item>
+        <item name="android:tint">@color/itismob_icon</item>
+        <item name="android:src">@drawable/ic_visibility</item>
+        <item name="android:background">?attr/selectableItemBackgroundBorderless</item>
+    </style>
+
+    <style name="PrimaryButton">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">52dp</item>
+        <item name="android:background">@drawable/bg_button_primary</item>
+        <item name="android:textColor">@android:color/white</item>
+        <item name="android:textSize">15sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="android:drawablePadding">8dp</item>
+        <item name="android:drawableTint">@android:color/white</item>
+        <item name="android:paddingStart">24dp</item>
+        <item name="android:paddingEnd">24dp</item>
+    </style>
 </resources>
