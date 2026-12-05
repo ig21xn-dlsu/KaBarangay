@@ -47,6 +47,8 @@ public class SessionManager {
     public String getToken() { return prefs.getString(KEY_TOKEN, null); }
     public String getCitizenId() { return prefs.getString(KEY_CITIZEN_ID, null); }
     public String getEmail() { return prefs.getString(KEY_EMAIL, ""); }
+    public String getFirstName() { return prefs.getString(KEY_FIRST_NAME, ""); }
+    public String getLastName() { return prefs.getString(KEY_LAST_NAME, ""); }
 
     public String getFullName() {
         return (prefs.getString(KEY_FIRST_NAME, "") + " " + prefs.getString(KEY_LAST_NAME, "")).trim();
