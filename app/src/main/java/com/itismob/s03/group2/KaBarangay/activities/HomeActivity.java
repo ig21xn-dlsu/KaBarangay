@@ -14,6 +14,11 @@ import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
 import com.itismob.s03.group2.KaBarangay.R;
+import com.itismob.s03.group2.KaBarangay.network.ApiClient;
+import com.itismob.s03.group2.KaBarangay.session.SessionManager;
+
+import org.json.JSONArray;
+import org.json.JSONObject;
 
 public class HomeActivity extends AppCompatActivity {
 
@@ -22,6 +27,7 @@ public class HomeActivity extends AppCompatActivity {
     private ImageView btnPrevAnnouncement, btnNextAnnouncement;
     private TextView tvCarouselCounter, tvAnnouncementBadge, tvAnnouncementTime, tvAnnouncementTitle, tvAnnouncementBody;
     private TextView btnViewStatus;
+    private TextView tvActiveDocType, tvActiveDocRef, tvActiveDocStatus;
 
     private int currentAnnouncementIndex = 1;
     private final int totalAnnouncements = 3;
@@ -59,6 +65,12 @@ public class HomeActivity extends AppCompatActivity {
         setupListeners();
     }
 
+    @Override
+    protected void onResume() {
+        super.onResume();
+        loadLatestDocumentRequest();
+    }
+
     private void initViews() {
         btnDocRequests = findViewById(R.id.btnDocRequests);
         btnComplaints = findViewById(R.id.btnComplaints);
@@ -78,6 +90,73 @@ public class HomeActivity extends AppCompatActivity {
         tvAnnouncementBody = findViewById(R.id.tvAnnouncementBody);
 
         btnViewStatus = findViewById(R.id.btnViewStatus);
+        tvActiveDocType = findViewById(R.id.tvActiveDocType);
+        tvActiveDocRef = findViewById(R.id.tvActiveDocRef);
+        tvActiveDocStatus = findViewById(R.id.tvActiveDocStatus);
+    }
+
+    private void loadLatestDocumentRequest() {
+        tvActiveDocType.setText("Loading document status...");
+        tvActiveDocRef.setText("");
+        tvActiveDocStatus.setText("Loading");
+
+        String token = new SessionManager(this).getToken();
+        ApiClient.getAuthenticatedJson("/api/document-requests", token, new ApiClient.Callback() {
+            @Override
+            public void onSuccess(JSONObject body) {
+                if (isFinishing() || isDestroyed()) return;
+
+                JSONArray requests = body.optJSONArray("data");
+                if (requests == null) {
+                    showDocumentRequestError("Invalid response");
+                    return;
+                }
+
+                JSONObject latest = null;
+                String latestDate = "";
+                for (int i = 0; i < requests.length(); i++) {
+                    JSONObject request = requests.optJSONObject(i);
+                    if (request == null) continue;
+                    String createdAt = request.optString("createdAt", "");
+                    if (latest == null || createdAt.compareTo(latestDate) > 0) {
+                        latest = request;
+                        latestDate = createdAt;
+                    }
+                }
+
+                if (latest == null) {
+                    tvActiveDocType.setText("No document requests yet");
+                    tvActiveDocRef.setText("");
+                    tvActiveDocStatus.setText("No requests");
+                    return;
+                }
+
+                tvActiveDocType.setText(latest.optString("docType", "Document request"));
+                String uuid = latest.optString("uuid", "");
+                tvActiveDocRef.setText(uuid.isEmpty() ? "" : "Tracking #: " + uuid);
+                tvActiveDocStatus.setText(formatDocumentStatus(latest.optString("status", "unknown")));
+            }
+
+            @Override
+            public void onError(String message, boolean networkError) {
+                if (isFinishing() || isDestroyed()) return;
+                showDocumentRequestError(message);
+            }
+        });
+    }
+
+    private void showDocumentRequestError(String message) {
+        tvActiveDocType.setText("Document status unavailable");
+        tvActiveDocRef.setText(message);
+        tvActiveDocStatus.setText("Unavailable");
+    }
+
+    private String formatDocumentStatus(String status) {
+        if ("for validation".equalsIgnoreCase(status)) return "For validation";
+        if ("open".equalsIgnoreCase(status)) return "Open";
+        if ("processing".equalsIgnoreCase(status)) return "Processing";
+        if ("closed".equalsIgnoreCase(status)) return "Closed";
+        return status;
     }
 
     private void setupListeners() {

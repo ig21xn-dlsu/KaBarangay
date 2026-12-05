@@ -1,5 +1,7 @@
 package com.itismob.s03.group2.KaBarangay.network;
 
+import android.content.Context;
+import android.net.Uri;
 import android.os.Handler;
 import android.os.Looper;
 
@@ -7,17 +9,19 @@ import org.json.JSONException;
 import org.json.JSONObject;
 
 import java.io.ByteArrayOutputStream;
+import java.io.DataOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
+import java.util.UUID;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
 /**
- * Minimal client for the KaBarangay auth API (no extra Gradle dependencies).
+ * Minimal client for the KaBarangay API (no extra Gradle dependencies).
  *   POST /api/auth/register  { firstName, lastName, email, password, idPath? }
  *   POST /api/auth/login     { email, password }
  * Callbacks always run on the main thread.
@@ -71,7 +75,103 @@ public final class ApiClient {
         post("/api/auth/login", body, cb);
     }
 
+    public static void postAuthenticatedJson(String path, JSONObject json, String token, Callback cb) {
+        post(path, json, token, cb);
+    }
+
+    public static void getAuthenticatedJson(String path, String token, Callback cb) {
+        if (token == null || token.trim().isEmpty()) {
+            deliverError(cb, "Please log in again to view your requests.", false);
+            return;
+        }
+
+        IO.execute(() -> {
+            HttpURLConnection conn = null;
+            try {
+                conn = (HttpURLConnection) new URL(BASE_URL + path).openConnection();
+                conn.setRequestMethod("GET");
+                conn.setConnectTimeout(10000);
+                conn.setReadTimeout(15000);
+                conn.setRequestProperty("Authorization", "Bearer " + token);
+                conn.setRequestProperty("Accept", "application/json");
+                handleResponse(conn, cb);
+            } catch (IOException e) {
+                deliverError(cb, "Can't reach the server. Check your connection.", true);
+            } finally {
+                if (conn != null) conn.disconnect();
+            }
+        });
+    }
+
+    public static void createDocumentRequest(Context context, String docType, String receiptNumber,
+                                             Uri receiptUri, String token, Callback cb) {
+        if (token == null || token.trim().isEmpty()) {
+            deliverError(cb, "Please log in again before submitting your request.", false);
+            return;
+        }
+
+        IO.execute(() -> {
+            String mimeType = context.getContentResolver().getType(receiptUri);
+            if (!"image/jpeg".equals(mimeType)
+                    && !"image/png".equals(mimeType)
+                    && !"image/webp".equals(mimeType)) {
+                deliverError(cb, "Receipt image must be JPG, PNG, or WebP.", false);
+                return;
+            }
+
+            byte[] imageBytes;
+            try (InputStream input = context.getContentResolver().openInputStream(receiptUri)) {
+                if (input == null) {
+                    deliverError(cb, "Unable to read the selected receipt image.", false);
+                    return;
+                }
+                imageBytes = readBounded(input, 5 * 1024 * 1024);
+            } catch (IOException e) {
+                deliverError(cb, e.getMessage(), false);
+                return;
+            }
+
+            String fileName = "receipt";
+            if ("image/jpeg".equals(mimeType)) fileName += ".jpg";
+            else if ("image/png".equals(mimeType)) fileName += ".png";
+            else fileName += ".webp";
+
+            String boundary = "KaBarangay-" + UUID.randomUUID();
+            HttpURLConnection conn = null;
+            try {
+                conn = (HttpURLConnection) new URL(BASE_URL + "/api/document-requests").openConnection();
+                conn.setRequestMethod("POST");
+                conn.setConnectTimeout(10000);
+                conn.setReadTimeout(30000);
+                conn.setDoOutput(true);
+                conn.setRequestProperty("Authorization", "Bearer " + token);
+                conn.setRequestProperty("Accept", "application/json");
+                conn.setRequestProperty("Content-Type", "multipart/form-data; boundary=" + boundary);
+
+                try (DataOutputStream out = new DataOutputStream(conn.getOutputStream())) {
+                    writeTextPart(out, boundary, "docType", docType);
+                    writeTextPart(out, boundary, "receiptNumber", receiptNumber);
+                    out.writeBytes("--" + boundary + "\r\n");
+                    out.writeBytes("Content-Disposition: form-data; name=\"receipt\"; filename=\"" + fileName + "\"\r\n");
+                    out.writeBytes("Content-Type: " + mimeType + "\r\n\r\n");
+                    out.write(imageBytes);
+                    out.writeBytes("\r\n--" + boundary + "--\r\n");
+                }
+
+                handleResponse(conn, cb);
+            } catch (IOException e) {
+                deliverError(cb, "Can't reach the server. Check your connection.", true);
+            } finally {
+                if (conn != null) conn.disconnect();
+            }
+        });
+    }
+
     private static void post(String path, JSONObject json, Callback cb) {
+        post(path, json, null, cb);
+    }
+
+    private static void post(String path, JSONObject json, String token, Callback cb) {
         IO.execute(() -> {
             HttpURLConnection conn = null;
             try {
@@ -82,28 +182,15 @@ public final class ApiClient {
                 conn.setDoOutput(true);
                 conn.setRequestProperty("Content-Type", "application/json; charset=utf-8");
                 conn.setRequestProperty("Accept", "application/json");
+                if (token != null && !token.trim().isEmpty()) {
+                    conn.setRequestProperty("Authorization", "Bearer " + token);
+                }
 
                 try (OutputStream os = conn.getOutputStream()) {
                     os.write(json.toString().getBytes(StandardCharsets.UTF_8));
                 }
 
-                int code = conn.getResponseCode();
-                InputStream stream = code >= 400 ? conn.getErrorStream() : conn.getInputStream();
-                String raw = stream == null ? "" : readAll(stream);
-
-                JSONObject body;
-                try {
-                    body = new JSONObject(raw);
-                } catch (JSONException e) {
-                    deliverError(cb, "Unexpected server response (" + code + ")", false);
-                    return;
-                }
-
-                if (code < 400 && body.optBoolean("success", false)) {
-                    MAIN.post(() -> cb.onSuccess(body));
-                } else {
-                    deliverError(cb, body.optString("message", "Something went wrong (" + code + ")"), false);
-                }
+                handleResponse(conn, cb);
             } catch (IOException e) {
                 deliverError(cb, "Can't reach the server. Check your connection.", true);
             } finally {
@@ -112,8 +199,52 @@ public final class ApiClient {
         });
     }
 
+    private static void handleResponse(HttpURLConnection conn, Callback cb) throws IOException {
+        int code = conn.getResponseCode();
+        InputStream stream = code >= 400 ? conn.getErrorStream() : conn.getInputStream();
+        String raw = stream == null ? "" : readAll(stream);
+
+        JSONObject body;
+        try {
+            body = new JSONObject(raw);
+        } catch (JSONException e) {
+            deliverError(cb, "Unexpected server response (" + code + ")", false);
+            return;
+        }
+
+        if (code < 400 && body.optBoolean("success", false)) {
+            MAIN.post(() -> cb.onSuccess(body));
+        } else {
+            deliverError(cb, body.optString("message", "Something went wrong (" + code + ")"), false);
+        }
+    }
+
+    private static void writeTextPart(DataOutputStream out, String boundary, String name, String value)
+            throws IOException {
+        out.writeBytes("--" + boundary + "\r\n");
+        out.writeBytes("Content-Disposition: form-data; name=\"" + name + "\"\r\n");
+        out.writeBytes("Content-Type: text/plain; charset=UTF-8\r\n\r\n");
+        out.write(value.getBytes(StandardCharsets.UTF_8));
+        out.writeBytes("\r\n");
+    }
+
     private static void deliverError(Callback cb, String msg, boolean network) {
         MAIN.post(() -> cb.onError(msg, network));
+    }
+
+    private static byte[] readBounded(InputStream input, int maxBytes) throws IOException {
+        ByteArrayOutputStream out = new ByteArrayOutputStream();
+        byte[] buffer = new byte[4096];
+        int total = 0;
+        int count;
+        while ((count = input.read(buffer)) != -1) {
+            total += count;
+            if (total > maxBytes) {
+                throw new IOException("Receipt image must be 5 MB or smaller.");
+            }
+            out.write(buffer, 0, count);
+        }
+        return out.toByteArray();
     }
 
     private static String readAll(InputStream in) throws IOException {

@@ -818,30 +818,33 @@
                     android:orientation="vertical">
 
                     <TextView
+                        android:id="@+id/tvProfileDocType"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Barangay Clearance"
+                        android:text="Loading document status..."
                         android:textColor="#111111"
                         android:textSize="14sp"
                         android:textStyle="bold" />
 
                     <TextView
+                        android:id="@+id/tvProfileDocRef"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="2dp"
-                        android:text="Ref #BC-2024-0842 · Para sa Empleo"
+                        android:text=""
                         android:textColor="#7A726A"
                         android:textSize="10sp" />
                 </LinearLayout>
 
                 <TextView
+                    android:id="@+id/tvProfileDocStatus"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:background="@drawable/bg_badge"
                     android:backgroundTint="#D2E7DC"
                     android:paddingHorizontal="8dp"
                     android:paddingVertical="3dp"
-                    android:text="Aktibo"
+                    android:text="Loading"
                     android:textColor="#134430"
                     android:textSize="10sp"
                     android:textStyle="bold" />

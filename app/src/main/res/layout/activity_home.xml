@@ -656,7 +656,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginStart="8dp"
-                        android:text="Active Document Status"
+                        android:text="Latest Document Request"
                         android:textColor="#111111"
                         android:textSize="15sp"
                         android:textStyle="bold" />
@@ -667,7 +667,7 @@
                     android:layout_height="wrap_content"
                     android:layout_alignParentEnd="true"
                     android:layout_centerVertical="true"
-                    android:text="KASULUKUYANG KATAYAN"
+                    android:text="LATEST STATUS"
                     android:textColor="#7A726A"
                     android:textSize="11sp"
                     android:textStyle="bold" />
@@ -714,23 +714,26 @@
                             android:orientation="vertical">
 
                             <TextView
+                                android:id="@+id/tvActiveDocType"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:text="Barangay Clearance"
+                                android:text="Loading document status..."
                                 android:textColor="#111111"
                                 android:textSize="15sp"
                                 android:textStyle="bold" />
 
                             <TextView
+                                android:id="@+id/tvActiveDocRef"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:text="Ref #BC-2024-0842"
+                                android:text=""
                                 android:textColor="#7A726A"
                                 android:textSize="11sp" />
                         </LinearLayout>
                     </LinearLayout>
 
                     <TextView
+                        android:id="@+id/tvActiveDocStatus"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_alignParentEnd="true"
@@ -739,86 +742,17 @@
                         android:backgroundTint="#F8E7E0"
                         android:paddingHorizontal="10dp"
                         android:paddingVertical="4dp"
-                        android:text="● Processing"
+                        android:text="Loading"
                         android:textColor="#C85A32"
                         android:textSize="10sp"
                         android:textStyle="bold" />
                 </RelativeLayout>
-
-                <!-- STEP TRACKER LABELS -->
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="16dp"
-                    android:orientation="horizontal">
-
-                    <TextView
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:text="1. Naipasa (Filed)"
-                        android:textColor="#134430"
-                        android:textSize="10sp"
-                        android:textStyle="bold" />
-
-                    <TextView
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:gravity="center"
-                        android:text="2. Sinusuri (Review)"
-                        android:textColor="#134430"
-                        android:textSize="10sp"
-                        android:textStyle="bold" />
-
-                    <TextView
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:gravity="end"
-                        android:text="3. Released"
-                        android:textColor="#999999"
-                        android:textSize="10sp" />
-                </LinearLayout>
-
-                <!-- STEP TRACKER BAR -->
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="6dp"
-                    android:layout_marginTop="6dp"
-                    android:baselineAligned="false"
-                    android:orientation="horizontal">
-
-                    <View
-                        android:layout_width="0dp"
-                        android:layout_height="match_parent"
-                        android:layout_marginEnd="2dp"
-                        android:layout_weight="2"
-                        android:background="@drawable/bg_circle_icon"
-                        android:backgroundTint="#134430" />
-
-                    <View
-                        android:layout_width="0dp"
-                        android:layout_height="match_parent"
-                        android:layout_marginStart="2dp"
-                        android:layout_weight="1"
-                        android:background="@drawable/bg_circle_icon"
-                        android:backgroundTint="#D2D2D2" />
-                </LinearLayout>
 
                 <!-- FOOTER STATUS EXPECTATION -->
                 <RelativeLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="14dp">
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_alignParentStart="true"
-                        android:text="Tinatayang handa: Bukas, 2:00 PM"
-                        android:textColor="#555555"
-                        android:textSize="11sp" />
 
                     <TextView
                         android:id="@+id/btnViewStatus"

@@ -184,6 +184,26 @@
                     android:text="Walang napiling larawan"
                     android:textSize="12sp" />
 
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="20dp"
+                    android:text="Numero ng Opisyal na Resibo"
+                    android:textColor="@color/nav_green_active"
+                    android:textSize="15sp"
+                    android:textStyle="bold" />
+
+                <EditText
+                    android:id="@+id/etReceiptNumber"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:background="@drawable/bg_input_field"
+                    android:hint="Ilagay ang numero ng resibo"
+                    android:inputType="text"
+                    android:padding="14dp"
+                    android:singleLine="true" />
+
                 <!-- Pagpapatunay -->
                 <TextView
                     android:layout_width="match_parent"

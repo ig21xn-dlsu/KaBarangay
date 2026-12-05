@@ -71,22 +71,12 @@
 				android:textStyle="bold" />
 
 			<EditText
-				android:id="@+id/etRequesterName"
+				android:id="@+id/etContactNumber"
 				android:layout_width="match_parent"
 				android:layout_height="wrap_content"
 				android:layout_marginTop="16dp"
 				android:background="@drawable/bg_input_field"
-				android:hint="Pangalan ng requester"
-				android:inputType="textPersonName"
-				android:padding="14dp" />
-
-			<EditText
-				android:id="@+id/etContactNumber"
-				android:layout_width="match_parent"
-				android:layout_height="wrap_content"
-				android:layout_marginTop="8dp"
-				android:background="@drawable/bg_input_field"
-				android:hint="Contact number"
+				android:hint="Contact number (opsyonal)"
 				android:inputType="phone"
 				android:padding="14dp" />
 
@@ -96,7 +86,7 @@
 				android:layout_height="wrap_content"
 				android:layout_marginTop="8dp"
 				android:background="@drawable/bg_input_field"
-				android:hint="Ilang piraso o unit?"
+				android:hint="Ilang piraso o unit? (opsyonal)"
 				android:inputType="number"
 				android:padding="14dp" />
 
@@ -153,27 +143,6 @@
 				android:layout_width="0dp"
 				android:layout_height="0dp"
 				android:visibility="gone" />
-
-			<TextView
-				android:id="@+id/btnUploadDocument"
-				android:layout_width="match_parent"
-				android:layout_height="wrap_content"
-				android:layout_marginTop="12dp"
-				android:background="@drawable/bg_dashed_upload"
-				android:padding="16dp"
-				android:text="+  Mag-upload ng supporting document (PDF)"
-				android:textColor="@color/nav_green_active"
-				android:textSize="13sp"
-				android:textStyle="bold" />
-
-			<TextView
-				android:id="@+id/tvSelectedFile"
-				android:layout_width="match_parent"
-				android:layout_height="wrap_content"
-				android:layout_marginTop="4dp"
-				android:text="Walang napiling file"
-				android:textColor="@color/text_gray_green"
-				android:textSize="11sp" />
 
 			<Button
 				android:id="@+id/btnSubmitBooking"

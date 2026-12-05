@@ -44,13 +44,25 @@
             android:text="Pamamahala at serbisyong pangkomunidad"
             android:textColor="@color/text_gray_green"
             android:textSize="11sp" />
+        <TextView
+            android:id="@+id/tvOfficialPhone"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:text="DEMO number"
+            android:textColor="@color/text_gray_green"
+            android:textSize="10sp" />
     </LinearLayout>
 
     <ImageView
+        android:id="@+id/btnOfficialCall"
         android:layout_width="36dp"
         android:layout_height="36dp"
         android:background="@drawable/bg_button_primary"
+        android:clickable="true"
         android:contentDescription="Contact official"
+        android:focusable="true"
+        android:foreground="?attr/selectableItemBackground"
         android:padding="9dp"
         android:src="@drawable/ic_phone"
         android:tint="@color/white" />

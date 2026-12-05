@@ -17,11 +17,17 @@ import androidx.core.view.WindowInsetsCompat;
 
 import com.google.android.material.button.MaterialButton;
 import com.itismob.s03.group2.KaBarangay.R;
+import com.itismob.s03.group2.KaBarangay.network.ApiClient;
+import com.itismob.s03.group2.KaBarangay.session.SessionManager;
+
+import org.json.JSONArray;
+import org.json.JSONObject;
 
 public class ProfileActivity extends AppCompatActivity {
 
     private LinearLayout navSaklolo, navTahanan;
     private TextView btnViewID, btnReplaceID, btnOfficeSchedule;
+    private TextView tvProfileDocType, tvProfileDocRef, tvProfileDocStatus;
     private MaterialButton btnUploadID;
 
     @Override
@@ -44,6 +50,12 @@ public class ProfileActivity extends AppCompatActivity {
         setupListeners();
     }
 
+    @Override
+    protected void onResume() {
+        super.onResume();
+        loadLatestDocumentRequest();
+    }
+
     private void initViews() {
         navSaklolo = findViewById(R.id.navSaklolo);
         navTahanan = findViewById(R.id.navTahanan);
@@ -52,6 +64,73 @@ public class ProfileActivity extends AppCompatActivity {
         btnReplaceID = findViewById(R.id.btnReplaceID);
         btnUploadID = findViewById(R.id.btnUploadID);
         btnOfficeSchedule = findViewById(R.id.btnOfficeSchedule);
+        tvProfileDocType = findViewById(R.id.tvProfileDocType);
+        tvProfileDocRef = findViewById(R.id.tvProfileDocRef);
+        tvProfileDocStatus = findViewById(R.id.tvProfileDocStatus);
+    }
+
+    private void loadLatestDocumentRequest() {
+        tvProfileDocType.setText("Loading document status...");
+        tvProfileDocRef.setText("");
+        tvProfileDocStatus.setText("Loading");
+
+        String token = new SessionManager(this).getToken();
+        ApiClient.getAuthenticatedJson("/api/document-requests", token, new ApiClient.Callback() {
+            @Override
+            public void onSuccess(JSONObject body) {
+                if (isFinishing() || isDestroyed()) return;
+
+                JSONArray requests = body.optJSONArray("data");
+                if (requests == null) {
+                    showDocumentRequestError("Invalid response");
+                    return;
+                }
+
+                JSONObject latest = null;
+                String latestDate = "";
+                for (int i = 0; i < requests.length(); i++) {
+                    JSONObject request = requests.optJSONObject(i);
+                    if (request == null) continue;
+                    String createdAt = request.optString("createdAt", "");
+                    if (latest == null || createdAt.compareTo(latestDate) > 0) {
+                        latest = request;
+                        latestDate = createdAt;
+                    }
+                }
+
+                if (latest == null) {
+                    tvProfileDocType.setText("No document requests yet");
+                    tvProfileDocRef.setText("");
+                    tvProfileDocStatus.setText("None");
+                    return;
+                }
+
+                tvProfileDocType.setText(latest.optString("docType", "Document request"));
+                String uuid = latest.optString("uuid", "");
+                tvProfileDocRef.setText(uuid.isEmpty() ? "" : "Tracking #: " + uuid);
+                tvProfileDocStatus.setText(formatDocumentStatus(latest.optString("status", "unknown")));
+            }
+
+            @Override
+            public void onError(String message, boolean networkError) {
+                if (isFinishing() || isDestroyed()) return;
+                showDocumentRequestError(message);
+            }
+        });
+    }
+
+    private void showDocumentRequestError(String message) {
+        tvProfileDocType.setText("Document status unavailable");
+        tvProfileDocRef.setText(message);
+        tvProfileDocStatus.setText("Unavailable");
+    }
+
+    private String formatDocumentStatus(String status) {
+        if ("for validation".equalsIgnoreCase(status)) return "For validation";
+        if ("open".equalsIgnoreCase(status)) return "Open";
+        if ("processing".equalsIgnoreCase(status)) return "Processing";
+        if ("closed".equalsIgnoreCase(status)) return "Closed";
+        return status;
     }
 
     private void setupTopAndBottomBar() {
