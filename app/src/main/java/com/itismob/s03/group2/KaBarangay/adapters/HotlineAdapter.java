@@ -28,7 +28,13 @@ public class HotlineAdapter extends RecyclerView.Adapter<HotlineAdapter.HotlineV
     private final List<Hotline> hotlines;
 
     public HotlineAdapter(List<Hotline> hotlines) {
-        this.hotlines = hotlines;
+        this.hotlines = new java.util.ArrayList<>(hotlines);
+    }
+
+    public void updateHotlines(List<Hotline> newHotlines) {
+        this.hotlines.clear();
+        this.hotlines.addAll(newHotlines);
+        notifyDataSetChanged();
     }
 
     @NonNull
