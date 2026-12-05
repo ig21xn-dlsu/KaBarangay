@@ -2,7 +2,6 @@ package com.itismob.s03.group2.KaBarangay.activities;
 
 import android.app.DatePickerDialog;
 import android.content.Intent;
-import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
 import android.text.Editable;
@@ -10,36 +9,48 @@ import android.text.TextWatcher;
 import android.widget.ArrayAdapter;
 import android.widget.CheckBox;
 import android.widget.EditText;
-import android.widget.ImageView;
+import android.widget.LinearLayout;
 import android.widget.RelativeLayout;
 import android.widget.Spinner;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 
 import com.google.android.material.button.MaterialButton;
 import com.itismob.s03.group2.KaBarangay.R;
+import com.itismob.s03.group2.KaBarangay.network.ApiClient;
+import com.itismob.s03.group2.KaBarangay.session.SessionManager;
+
+import org.json.JSONObject;
 
 import java.util.Calendar;
 import java.util.Locale;
 
 public class ComplaintActivity extends AppCompatActivity {
 
+    private static final String SUBMIT_LABEL = "Ipasa ang Reklamo (Submit Complaint)";
+
     private EditText etFirstName, etLastName, etPhone, etEmail, etIncidentDate, etDescription;
     private Spinner spComplaintType;
     private CheckBox cbDataPrivacy;
     private TextView tvCharCounter, btnBack, btnCallHotline;
-    private ImageView btnClear;
     private RelativeLayout btnDatePicker;
+    private LinearLayout btnUploadMedia;
     private MaterialButton btnSubmit;
+
+    private SessionManager sessionManager;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_complaint);
 
+        sessionManager = new SessionManager(this);
+
         initViews();
+        prefillCitizenInfo();
         setupSpinner();
         setupListeners();
     }
@@ -56,6 +67,7 @@ public class ComplaintActivity extends AppCompatActivity {
         tvCharCounter = findViewById(R.id.tvCharCounter);
         btnBack = findViewById(R.id.btnBack);
         btnDatePicker = findViewById(R.id.btnDatePicker);
+        btnUploadMedia = findViewById(R.id.btnUploadMedia);
         btnSubmit = findViewById(R.id.btnSubmit);
         btnCallHotline = findViewById(R.id.btnCallHotline);
 
@@ -64,12 +76,22 @@ public class ComplaintActivity extends AppCompatActivity {
             startActivity(new Intent(this, HomeActivity.class));
             finish();
         });
-        findViewById(R.id.navSaklolo).setOnClickListener(v -> {
-            startActivity(new Intent(this, HotlineActivity.class));
-        });
-        findViewById(R.id.navProfile).setOnClickListener(v -> {
-            startActivity(new Intent(this, ProfileActivity.class));
-        });
+        findViewById(R.id.navSaklolo).setOnClickListener(v ->
+                startActivity(new Intent(this, HotlineActivity.class))
+        );
+        findViewById(R.id.navProfile).setOnClickListener(v ->
+                startActivity(new Intent(this, ProfileActivity.class))
+        );
+    }
+
+    private void prefillCitizenInfo() {
+        String firstName = sessionManager.getFirstName();
+        String lastName = sessionManager.getLastName();
+        String email = sessionManager.getEmail();
+
+        if (!firstName.isEmpty()) etFirstName.setText(firstName);
+        if (!lastName.isEmpty()) etLastName.setText(lastName);
+        if (!email.isEmpty()) etEmail.setText(email);
     }
 
     private void setupSpinner() {
@@ -91,32 +113,34 @@ public class ComplaintActivity extends AppCompatActivity {
     }
 
     private void setupListeners() {
-        // Back navigation
         btnBack.setOnClickListener(v -> finish());
 
-        // Date Picker Trigger
         btnDatePicker.setOnClickListener(v -> showDatePicker());
         etIncidentDate.setOnClickListener(v -> showDatePicker());
 
-        // Character counter for narrative description (800 max)
         etDescription.addTextChangedListener(new TextWatcher() {
             @Override
             public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
 
             @Override
             public void onTextChanged(CharSequence s, int start, int before, int count) {
-                int currentLength = s.length();
-                tvCharCounter.setText(currentLength + " / 800");
+                tvCharCounter.setText(s.length() + " / 800");
             }
 
             @Override
             public void afterTextChanged(Editable s) {}
         });
 
-        // Submit Action
+        btnUploadMedia.setOnClickListener(v ->
+                Toast.makeText(
+                        this,
+                        "Ang mga larawan o dokumento ay maaaring iprisinta nang personal sa Lupon sa oras ng pagdinig.",
+                        Toast.LENGTH_LONG
+                ).show()
+        );
+
         btnSubmit.setOnClickListener(v -> validateAndSubmit());
 
-        // Emergency Hotline Direct Dialer
         btnCallHotline.setOnClickListener(v -> {
             Intent callIntent = new Intent(Intent.ACTION_DIAL);
             callIntent.setData(Uri.parse("tel:8700112"));
@@ -143,19 +167,28 @@ public class ComplaintActivity extends AppCompatActivity {
     }
 
     private void validateAndSubmit() {
-        if (etFirstName.getText().toString().trim().isEmpty()) {
+        String firstName = etFirstName.getText().toString().trim();
+        String lastName = etLastName.getText().toString().trim();
+        String phone = etPhone.getText().toString().trim();
+        String incidentDate = etIncidentDate.getText().toString().trim();
+        String narrative = etDescription.getText().toString().trim();
+
+        if (firstName.isEmpty()) {
             etFirstName.setError("Required");
+            etFirstName.requestFocus();
             return;
         }
-        if (etLastName.getText().toString().trim().isEmpty()) {
+        if (lastName.isEmpty()) {
             etLastName.setError("Required");
+            etLastName.requestFocus();
             return;
         }
-        if (etPhone.getText().toString().trim().isEmpty()) {
+        if (phone.isEmpty()) {
             etPhone.setError("Required");
+            etPhone.requestFocus();
             return;
         }
-        if (etIncidentDate.getText().toString().trim().isEmpty()) {
+        if (incidentDate.isEmpty()) {
             Toast.makeText(this, "Pumili ng petsa ng pangyayari", Toast.LENGTH_SHORT).show();
             return;
         }
@@ -163,8 +196,9 @@ public class ComplaintActivity extends AppCompatActivity {
             Toast.makeText(this, "Pumili ng uri ng reklamo", Toast.LENGTH_SHORT).show();
             return;
         }
-        if (etDescription.getText().toString().trim().isEmpty()) {
+        if (narrative.isEmpty()) {
             etDescription.setError("Maglagay ng salaysay");
+            etDescription.requestFocus();
             return;
         }
         if (!cbDataPrivacy.isChecked()) {
@@ -172,19 +206,48 @@ public class ComplaintActivity extends AppCompatActivity {
             return;
         }
 
-        Toast.makeText(this, "Naipasa nang matagumpay ang iyong reklamo!", Toast.LENGTH_LONG).show();
-        finish();
+        String token = sessionManager.getToken();
+        if (token == null || token.trim().isEmpty()) {
+            Toast.makeText(this, "Mag-login muna bago magpasa ng reklamo.", Toast.LENGTH_LONG).show();
+            return;
+        }
+
+        String complaintType = spComplaintType.getSelectedItem().toString();
+        String formattedDescription =
+                "Petsa ng Pangyayari: " + incidentDate + "\n" +
+                        "Numero ng Telepono: +63" + phone + "\n\n" +
+                        narrative;
+
+        setSubmitting(true);
+
+        ApiClient.createComplaint(complaintType, formattedDescription, token, new ApiClient.Callback() {
+            @Override
+            public void onSuccess(JSONObject body) {
+                if (isFinishing() || isDestroyed()) return;
+                setSubmitting(false);
+
+                JSONObject data = body.optJSONObject("data");
+                String trackingCode = data != null ? data.optString("uuid", "N/A") : "N/A";
+
+                new AlertDialog.Builder(ComplaintActivity.this)
+                        .setTitle("Naipasa ang Reklamo")
+                        .setMessage("Matagumpay na naisumite ang iyong reklamo.\n\nTracking Number:\n" + trackingCode)
+                        .setCancelable(false)
+                        .setPositiveButton("OK", (dialog, which) -> finish())
+                        .show();
+            }
+
+            @Override
+            public void onError(String message, boolean networkError) {
+                if (isFinishing() || isDestroyed()) return;
+                setSubmitting(false);
+                Toast.makeText(ComplaintActivity.this, message, Toast.LENGTH_LONG).show();
+            }
+        });
     }
 
-    private void resetForm() {
-        etFirstName.setText("");
-        etLastName.setText("");
-        etPhone.setText("");
-        etEmail.setText("");
-        etIncidentDate.setText("");
-        etDescription.setText("");
-        spComplaintType.setSelection(0);
-        cbDataPrivacy.setChecked(false);
-        Toast.makeText(this, "Nalinis na ang form", Toast.LENGTH_SHORT).show();
+    private void setSubmitting(boolean submitting) {
+        btnSubmit.setEnabled(!submitting);
+        btnSubmit.setText(submitting ? "Ipinapasa..." : SUBMIT_LABEL);
     }
 }
