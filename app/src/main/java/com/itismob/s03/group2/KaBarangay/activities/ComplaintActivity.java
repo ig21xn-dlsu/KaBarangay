@@ -115,11 +115,6 @@ public class ComplaintActivity extends AppCompatActivity {
         tvCharCounter = findViewById(R.id.tvCharCounter);
         btnBack = findViewById(R.id.btnBack);
         btnDatePicker = findViewById(R.id.btnDatePicker);
-        btnUploadMedia = findViewById(R.id.btnUploadMedia);
-        tvUploadTitle = findViewById(R.id.tvUploadTitle);
-        tvUploadSubtitle = findViewById(R.id.tvUploadSubtitle);
-        hsvSelectedImages = findViewById(R.id.hsvSelectedImages);
-        llSelectedImages = findViewById(R.id.llSelectedImages);
         btnSubmit = findViewById(R.id.btnSubmit);
         btnCallHotline = findViewById(R.id.btnCallHotline);
 
