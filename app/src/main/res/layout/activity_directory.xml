@@ -142,7 +142,7 @@
                 android:layout_marginTop="12dp"
                 android:background="@drawable/bg_rounded_card_green"
                 android:padding="14dp"
-                android:text="ⓘ Paalala sa mga Walk-In na Mamamayan\nPara sa mga clearance at sertipikasyon, magdala ng dalawang (2) valid ID at patunay ng paninirahan sa ITISMOB bago magtungo sa Hall Desk."
+                android:text="ⓘ Paalala sa mga Walk-In na Mamamayan\nPara sa mga clearance at sertipikasyon, magdala ng dalawang (2) valid ID at patunay ng paninirahan sa aming barangay bago magtungo sa Hall Desk."
                 android:textColor="@color/text_gray_green"
                 android:textSize="12sp" />
         </LinearLayout>
