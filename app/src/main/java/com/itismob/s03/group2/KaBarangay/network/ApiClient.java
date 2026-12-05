@@ -104,91 +104,22 @@ public final class ApiClient {
         });
     }
 
-    public static void createComplaint(Context context, String complaintType, String description,
-                                       List<Uri> imageUris, String token, Callback cb) {
+    public static void createComplaint(String complaintType, String description, String token, Callback cb) {
         if (token == null || token.trim().isEmpty()) {
             deliverError(cb, "Please log in again before submitting a complaint.", false);
             return;
         }
 
-        if (imageUris != null && imageUris.size() > 5) {
-            deliverError(cb, "Maximum of 5 images allowed.", false);
+        JSONObject payload = new JSONObject();
+        try {
+            payload.put("complaintType", complaintType);
+            payload.put("description", description);
+        } catch (JSONException e) {
+            deliverError(cb, "Failed to build complaint request.", false);
             return;
         }
 
-        IO.execute(() -> {
-            List<byte[]> imageBytesList = new java.util.ArrayList<>();
-            List<String> mimeTypes = new java.util.ArrayList<>();
-            List<String> fileNames = new java.util.ArrayList<>();
-
-            if (imageUris != null) {
-                for (int i = 0; i < imageUris.size(); i++) {
-                    Uri uri = imageUris.get(i);
-                    String mimeType = context.getContentResolver().getType(uri);
-                    if (!"image/jpeg".equals(mimeType)
-                            && !"image/png".equals(mimeType)
-                            && !"image/webp".equals(mimeType)) {
-                        deliverError(cb, "Only JPG, PNG, or WebP images are allowed.", false);
-                        return;
-                    }
-
-                    byte[] bytes;
-                    try (InputStream input = context.getContentResolver().openInputStream(uri)) {
-                        if (input == null) {
-                            deliverError(cb, "Unable to read one of the selected images.", false);
-                            return;
-                        }
-                        bytes = readBounded(input, 5 * 1024 * 1024);
-                    } catch (IOException e) {
-                        deliverError(cb, "Each image must be 5 MB or smaller.", false);
-                        return;
-                    }
-
-                    String ext = ".jpg";
-                    if ("image/png".equals(mimeType)) ext = ".png";
-                    else if ("image/webp".equals(mimeType)) ext = ".webp";
-
-                    imageBytesList.add(bytes);
-                    mimeTypes.add(mimeType);
-                    fileNames.add("complaint_" + (i + 1) + ext);
-                }
-            }
-
-            String boundary = "KaBarangay-" + UUID.randomUUID();
-            HttpURLConnection conn = null;
-            try {
-                conn = (HttpURLConnection) new URL(BASE_URL + "/api/complaints").openConnection();
-                conn.setRequestMethod("POST");
-                conn.setConnectTimeout(10000);
-                conn.setReadTimeout(30000);
-                conn.setDoOutput(true);
-                conn.setRequestProperty("Authorization", "Bearer " + token);
-                conn.setRequestProperty("Accept", "application/json");
-                conn.setRequestProperty("Content-Type", "multipart/form-data; boundary=" + boundary);
-
-                try (DataOutputStream out = new DataOutputStream(conn.getOutputStream())) {
-                    writeTextPart(out, boundary, "complaintType", complaintType);
-                    writeTextPart(out, boundary, "description", description);
-
-                    for (int i = 0; i < imageBytesList.size(); i++) {
-                        out.writeBytes("--" + boundary + "\r\n");
-                        out.writeBytes("Content-Disposition: form-data; name=\"images\"; filename=\""
-                                + fileNames.get(i) + "\"\r\n");
-                        out.writeBytes("Content-Type: " + mimeTypes.get(i) + "\r\n\r\n");
-                        out.write(imageBytesList.get(i));
-                        out.writeBytes("\r\n");
-                    }
-
-                    out.writeBytes("--" + boundary + "--\r\n");
-                }
-
-                handleResponse(conn, cb);
-            } catch (IOException e) {
-                deliverError(cb, "Can't reach the server. Check your connection.", true);
-            } finally {
-                if (conn != null) conn.disconnect();
-            }
-        });
+        post("/api/complaints", payload, token, cb);
     }
 
     public static void getHotlines(Callback cb) {
