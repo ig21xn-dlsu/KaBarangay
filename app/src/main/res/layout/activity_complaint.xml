@@ -556,6 +556,7 @@
                 </RelativeLayout>
 
                 <!-- Media Upload Dashed Dropzone -->
+                <!-- Media Upload Dashed Dropzone -->
                 <LinearLayout
                     android:id="@+id/btnUploadMedia"
                     android:layout_width="match_parent"
@@ -576,22 +577,40 @@
                         app:tint="#134430" />
 
                     <TextView
+                        android:id="@+id/tvUploadTitle"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="8dp"
-                        android:text="Mag-attach ng Larawan, Video, o Dokumento"
+                        android:text="Mag-attach ng Larawan (0 / 5)"
                         android:textColor="#2C2621"
                         android:textSize="11sp"
                         android:textStyle="bold" />
 
                     <TextView
+                        android:id="@+id/tvUploadSubtitle"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="2dp"
-                        android:text="Tumatanggap ng JPG, PNG, MP4, o PDF (Hanggang 15MB)"
+                        android:text="Tumatanggap ng JPG, PNG, o WebP (Hanggang 5 larawan, max 5MB bawat isa)"
                         android:textColor="#7A726A"
                         android:textSize="10sp" />
                 </LinearLayout>
+
+                <!-- Selected Images Thumbnail Strip -->
+                <HorizontalScrollView
+                    android:id="@+id/hsvSelectedImages"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:scrollbars="none"
+                    android:visibility="gone">
+
+                    <LinearLayout
+                        android:id="@+id/llSelectedImages"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal" />
+                </HorizontalScrollView>
 
                 <!-- Information Disclaimer Banner -->
                 <LinearLayout
