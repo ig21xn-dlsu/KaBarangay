@@ -2,6 +2,7 @@ package com.itismob.s03.group2.KaBarangay.activities;
 
 import android.content.Intent;
 import android.os.Bundle;
+import android.util.Patterns;
 import android.widget.Button;
 import android.widget.CheckBox;
 import android.widget.EditText;
@@ -12,22 +13,23 @@ import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
 
-import com.itismob.s03.group2.KaBarangay.database.DatabaseHelper;
-import com.itismob.s03.group2.KaBarangay.models.UserModel;
+import com.itismob.s03.group2.KaBarangay.R;
+import com.itismob.s03.group2.KaBarangay.models.CitizenModel;
+import com.itismob.s03.group2.KaBarangay.network.ApiClient;
 import com.itismob.s03.group2.KaBarangay.session.SessionManager;
 import com.itismob.s03.group2.KaBarangay.utils.UiUtil;
-import com.itismob.s03.group2.KaBarangay.R;
 
+import org.json.JSONObject;
 
 public class LoginActivity extends AppCompatActivity {
 
-    public static final String EXTRA_PREFILL_IDENTIFIER = "extra_prefill_identifier";
+    public static final String EXTRA_PREFILL_EMAIL = "extra_prefill_email";
     public static final String EXTRA_SIGNUP_SUCCESS = "extra_signup_success";
 
-    private EditText etIdentifier;
+    private EditText etEmail;
     private EditText etPassword;
     private CheckBox chkRemember;
-    private DatabaseHelper databaseHelper;
+    private Button btnLogin;
     private SessionManager sessionManager;
 
     @Override
@@ -35,21 +37,19 @@ public class LoginActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
 
         sessionManager = new SessionManager(this);
-        databaseHelper = new DatabaseHelper(this);
 
-        // "Tandaan ang aking account": skip login if a remembered user still exists.
-        if (sessionManager.hasRememberedSession()
-                && databaseHelper.getUserById(sessionManager.getUserId()) != null) {
-            openHome(sessionManager.getUserId());
+        // "Tandaan ang aking account": skip login while the saved token is still valid.
+        if (sessionManager.hasRememberedSession()) {
+            openHome();
             return;
         }
 
         setContentView(R.layout.activity_login);
 
-        etIdentifier = findViewById(R.id.activity_login_et_identifier);
+        etEmail = findViewById(R.id.activity_login_et_email);
         etPassword = findViewById(R.id.activity_login_et_password);
         chkRemember = findViewById(R.id.activity_login_chk_remember);
-        Button btnLogin = findViewById(R.id.activity_login_btn_login);
+        btnLogin = findViewById(R.id.activity_login_btn_login);
         TextView tvForgot = findViewById(R.id.activity_login_tv_forgot_password);
         TextView tvSignup = findViewById(R.id.activity_login_tv_signup);
         LinearLayout llGoogle = findViewById(R.id.activity_login_ll_google);
@@ -58,9 +58,9 @@ public class LoginActivity extends AppCompatActivity {
         UiUtil.attachPasswordToggle(etPassword, ivToggle);
 
         // Coming from a successful signup
-        String prefill = getIntent().getStringExtra(EXTRA_PREFILL_IDENTIFIER);
+        String prefill = getIntent().getStringExtra(EXTRA_PREFILL_EMAIL);
         if (prefill != null) {
-            etIdentifier.setText(prefill);
+            etEmail.setText(prefill);
             etPassword.requestFocus();
         }
         if (getIntent().getBooleanExtra(EXTRA_SIGNUP_SUCCESS, false)) {
@@ -76,15 +76,20 @@ public class LoginActivity extends AppCompatActivity {
     }
 
     private void attemptLogin() {
-        String identifier = etIdentifier.getText().toString().trim();
+        String email = etEmail.getText().toString().trim();
         String password = etPassword.getText().toString();
 
-        etIdentifier.setError(null);
+        etEmail.setError(null);
         etPassword.setError(null);
 
-        if (identifier.isEmpty()) {
-            etIdentifier.setError(getString(R.string.login_error_identifier_empty));
-            etIdentifier.requestFocus();
+        if (email.isEmpty()) {
+            etEmail.setError(getString(R.string.login_error_email_empty));
+            etEmail.requestFocus();
+            return;
+        }
+        if (!Patterns.EMAIL_ADDRESS.matcher(email).matches()) {
+            etEmail.setError(getString(R.string.login_error_email_invalid));
+            etEmail.requestFocus();
             return;
         }
         if (password.isEmpty()) {
@@ -93,17 +98,31 @@ public class LoginActivity extends AppCompatActivity {
             return;
         }
 
-        UserModel user = databaseHelper.authenticate(identifier, password);
-        if (user == null) {
-            Toast.makeText(this, R.string.login_error_invalid, Toast.LENGTH_SHORT).show();
-            return;
-        }
+        btnLogin.setEnabled(false);
+        ApiClient.login(email, password, new ApiClient.Callback() {
+            @Override
+            public void onSuccess(JSONObject body) {
+                btnLogin.setEnabled(true);
+                String token = body.optString("token", "");
+                if (token.isEmpty()) {
+                    Toast.makeText(LoginActivity.this, R.string.login_error_invalid, Toast.LENGTH_SHORT).show();
+                    return;
+                }
+                CitizenModel citizen = CitizenModel.fromJson(body.optJSONObject("data"));
+                sessionManager.saveSession(token, citizen, chkRemember.isChecked());
+                openHome();
+            }
 
-        sessionManager.saveSession(user.getId(), chkRemember.isChecked());
-        openHome(user.getId());
+            @Override
+            public void onError(String message, boolean networkError) {
+                btnLogin.setEnabled(true);
+                // Server messages: "Invalid email or password", "Account is deactivated", ...
+                Toast.makeText(LoginActivity.this, message, Toast.LENGTH_LONG).show();
+            }
+        });
     }
 
-    private void openHome(long userId) {
+    private void openHome() {
         Intent intent = new Intent(this, HomeActivity.class);
         intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
         startActivity(intent);

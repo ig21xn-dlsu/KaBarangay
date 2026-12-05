@@ -1,6 +1,7 @@
 package com.itismob.s03.group2.KaBarangay.activities;
 
 import android.content.Intent;
+import android.graphics.Typeface;
 import android.os.Bundle;
 import android.text.SpannableStringBuilder;
 import android.text.Spanned;
@@ -8,7 +9,6 @@ import android.text.TextPaint;
 import android.text.method.LinkMovementMethod;
 import android.text.style.ClickableSpan;
 import android.text.style.StyleSpan;
-import android.graphics.Typeface;
 import android.util.Patterns;
 import android.view.View;
 import android.widget.Button;
@@ -17,40 +17,38 @@ import android.widget.EditText;
 import android.widget.ImageView;
 import android.widget.TextView;
 import android.widget.Toast;
-import com.itismob.s03.group2.KaBarangay.R;
-
 
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.content.ContextCompat;
 
-import com.itismob.s03.group2.KaBarangay.database.DatabaseHelper;
+import com.itismob.s03.group2.KaBarangay.R;
+import com.itismob.s03.group2.KaBarangay.network.ApiClient;
 import com.itismob.s03.group2.KaBarangay.utils.UiUtil;
+
+import org.json.JSONObject;
 
 public class SignupActivity extends AppCompatActivity {
 
-    private EditText etFullName;
+    private EditText etFirstName;
+    private EditText etLastName;
     private EditText etEmail;
-    private EditText etPhone;
-    private EditText etPurok;
+    private EditText etIdPath;
     private EditText etPassword;
     private EditText etConfirmPassword;
     private CheckBox chkTerms;
     private Button btnSignup;
-    private DatabaseHelper databaseHelper;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_signup);
 
-        databaseHelper = new DatabaseHelper(this);
-
-        etFullName = findViewById(R.id.activity_signup_et_full_name);
+        etFirstName = findViewById(R.id.activity_signup_et_first_name);
+        etLastName = findViewById(R.id.activity_signup_et_last_name);
         etEmail = findViewById(R.id.activity_signup_et_email);
-        etPhone = findViewById(R.id.activity_signup_et_phone);
-        etPurok = findViewById(R.id.activity_signup_et_purok);
+        etIdPath = findViewById(R.id.activity_signup_et_id_path);
         etPassword = findViewById(R.id.activity_signup_et_password);
         etConfirmPassword = findViewById(R.id.activity_signup_et_confirm_password);
         chkTerms = findViewById(R.id.activity_signup_chk_terms);
@@ -76,11 +74,9 @@ public class SignupActivity extends AppCompatActivity {
     private void setUpTermsText(TextView tvTerms) {
         SpannableStringBuilder sb = new SpannableStringBuilder();
         sb.append(getString(R.string.signup_terms_prefix));
-        appendLink(sb, getString(R.string.signup_terms_tos),
-                R.string.terms_dialog_tos_title);
+        appendLink(sb, getString(R.string.signup_terms_tos), R.string.terms_dialog_tos_title);
         sb.append(getString(R.string.signup_terms_middle));
-        appendLink(sb, getString(R.string.signup_terms_privacy),
-                R.string.terms_dialog_privacy_title);
+        appendLink(sb, getString(R.string.signup_terms_privacy), R.string.terms_dialog_privacy_title);
         sb.append(getString(R.string.signup_terms_suffix));
         tvTerms.setText(sb);
         tvTerms.setMovementMethod(LinkMovementMethod.getInstance());
@@ -121,34 +117,45 @@ public class SignupActivity extends AppCompatActivity {
             return;
         }
 
-        String fullName = etFullName.getText().toString().trim();
-        String email = etEmail.getText().toString().trim();
-        String phone = DatabaseHelper.normalizePhone(etPhone.getText().toString());
-        String purok = etPurok.getText().toString().trim();
+        final String firstName = etFirstName.getText().toString().trim();
+        final String lastName = etLastName.getText().toString().trim();
+        final String email = etEmail.getText().toString().trim();
+        final String idPath = etIdPath.getText().toString().trim(); // optional
         String password = etPassword.getText().toString();
         String confirm = etConfirmPassword.getText().toString();
 
-        if (fullName.isEmpty()) { fail(etFullName, R.string.signup_error_name); return; }
+        // Required by the API: firstName, lastName, email, password
+        if (firstName.isEmpty()) { fail(etFirstName, R.string.signup_error_first_name); return; }
+        if (lastName.isEmpty()) { fail(etLastName, R.string.signup_error_last_name); return; }
         if (!Patterns.EMAIL_ADDRESS.matcher(email).matches()) { fail(etEmail, R.string.signup_error_email); return; }
-        if (!DatabaseHelper.isValidPhone(phone)) { fail(etPhone, R.string.signup_error_phone); return; }
         if (password.length() < 8) { fail(etPassword, R.string.signup_error_password_short); return; }
         if (!password.equals(confirm)) { fail(etConfirmPassword, R.string.signup_error_password_mismatch); return; }
-        if (databaseHelper.isEmailTaken(email)) { fail(etEmail, R.string.signup_error_email_taken); return; }
-        if (databaseHelper.isPhoneTaken(phone)) { fail(etPhone, R.string.signup_error_phone_taken); return; }
 
-        long rowId = databaseHelper.insertUser(fullName, email, phone, purok, password);
-        if (rowId == -1) {
-            Toast.makeText(this, R.string.signup_error_db, Toast.LENGTH_LONG).show();
-            return;
-        }
+        btnSignup.setEnabled(false);
+        ApiClient.register(firstName, lastName, email, password, idPath, new ApiClient.Callback() {
+            @Override
+            public void onSuccess(JSONObject body) {
+                // Signup done -> go to the login page with the email prefilled.
+                Intent intent = new Intent(SignupActivity.this, LoginActivity.class);
+                intent.putExtra(LoginActivity.EXTRA_PREFILL_EMAIL, email);
+                intent.putExtra(LoginActivity.EXTRA_SIGNUP_SUCCESS, true);
+                intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+                startActivity(intent);
+                finish();
+            }
 
-        // Signup done -> go to the login page with the email prefilled.
-        Intent intent = new Intent(this, LoginActivity.class);
-        intent.putExtra(LoginActivity.EXTRA_PREFILL_IDENTIFIER, email);
-        intent.putExtra(LoginActivity.EXTRA_SIGNUP_SUCCESS, true);
-        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
-        startActivity(intent);
-        finish();
+            @Override
+            public void onError(String message, boolean networkError) {
+                btnSignup.setEnabled(chkTerms.isChecked());
+                if (!networkError && message.toLowerCase().contains("email")) {
+                    // e.g. "Email is already registered"
+                    etEmail.setError(message);
+                    etEmail.requestFocus();
+                } else {
+                    Toast.makeText(SignupActivity.this, message, Toast.LENGTH_LONG).show();
+                }
+            }
+        });
     }
 
     private void fail(EditText field, int messageRes) {

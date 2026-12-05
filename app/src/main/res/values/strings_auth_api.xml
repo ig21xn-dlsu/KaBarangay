@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  New strings for the API-based login/signup.
+  If any of these names already exist in your strings.xml, delete the duplicate there.
+-->
+<resources>
+    <!-- Signup: fields the API asks for (firstName, lastName, email, password, idPath) -->
+    <string name="signup_label_first_name">First name</string>
+    <string name="signup_hint_first_name">Juan</string>
+    <string name="signup_label_last_name">Last name</string>
+    <string name="signup_hint_last_name">Dela Cruz</string>
+    <string name="signup_label_id_path">Valid ID (path or reference)</string>
+    <string name="signup_hint_id_path">e.g. uploads/juan-id.jpg</string>
+    <string name="signup_error_first_name">Please enter your first name</string>
+    <string name="signup_error_last_name">Please enter your last name</string>
+
+    <!-- Login: the API logs in with email + password only -->
+    <string name="login_label_email">Email</string>
+    <string name="login_hint_email">name@email.com</string>
+    <string name="login_error_email_empty">Please enter your email</string>
+    <string name="login_error_email_invalid">Enter a valid email address</string>
+</resources>

@@ -61,21 +61,21 @@
 
         <!-- Identifier -->
         <TextView
-            android:id="@+id/activity_login_tv_label_identifier"
+            android:id="@+id/activity_login_tv_label_email"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="@string/login_label_identifier"
+            android:text="@string/login_label_email"
             android:textColor="@color/itismob_text"
             android:textSize="14sp" />
 
         <LinearLayout style="@style/InputRow">
-            <ImageView style="@style/InputIcon" android:src="@drawable/ic_person"
+            <ImageView style="@style/InputIcon" android:src="@drawable/ic_email"
                 android:contentDescription="@null" />
             <EditText
-                android:id="@+id/activity_login_et_identifier"
+                android:id="@+id/activity_login_et_email"
                 style="@style/InputText"
                 android:autofillHints="emailAddress"
-                android:hint="@string/login_hint_identifier"
+                android:hint="@string/login_hint_email"
                 android:imeOptions="actionNext"
                 android:inputType="textEmailAddress" />
         </LinearLayout>

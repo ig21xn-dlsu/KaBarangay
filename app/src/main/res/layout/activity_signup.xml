@@ -67,11 +67,11 @@
                 android:gravity="center_vertical"
                 android:orientation="horizontal">
                 <TextView
-                    android:id="@+id/activity_signup_tv_label_full_name"
+                    android:id="@+id/activity_signup_tv_label_first_name"
                     style="@style/FieldLabel"
-                    android:text="@string/signup_label_full_name" />
+                    android:text="@string/signup_label_first_name" />
                 <TextView
-                    android:id="@+id/activity_signup_tv_badge_full_name"
+                    android:id="@+id/activity_signup_tv_badge_first_name"
                     style="@style/BadgeRequired" />
             </LinearLayout>
 
@@ -81,10 +81,38 @@
                     android:contentDescription="@null"
                     android:src="@drawable/ic_person" />
                 <EditText
-                    android:id="@+id/activity_signup_et_full_name"
+                    android:id="@+id/activity_signup_et_first_name"
                     style="@style/InputText"
-                    android:autofillHints="name"
-                    android:hint="@string/signup_hint_full_name"
+                    android:autofillHints="givenName"
+                    android:hint="@string/signup_hint_first_name"
+                    android:imeOptions="actionNext"
+                    android:inputType="textPersonName|textCapWords" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+                <TextView
+                    android:id="@+id/activity_signup_tv_label_last_name"
+                    style="@style/FieldLabel"
+                    android:text="@string/signup_label_last_name" />
+                <TextView
+                    android:id="@+id/activity_signup_tv_badge_last_name"
+                    style="@style/BadgeRequired" />
+            </LinearLayout>
+
+            <LinearLayout style="@style/InputRow">
+                <ImageView
+                    style="@style/InputIcon"
+                    android:contentDescription="@null"
+                    android:src="@drawable/ic_person" />
+                <EditText
+                    android:id="@+id/activity_signup_et_last_name"
+                    style="@style/InputText"
+                    android:autofillHints="familyName"
+                    android:hint="@string/signup_hint_last_name"
                     android:imeOptions="actionNext"
                     android:inputType="textPersonName|textCapWords" />
             </LinearLayout>
@@ -115,62 +143,6 @@
                     android:hint="@string/signup_hint_email"
                     android:imeOptions="actionNext"
                     android:inputType="textEmailAddress" />
-            </LinearLayout>
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:gravity="center_vertical"
-                android:orientation="horizontal">
-                <TextView
-                    android:id="@+id/activity_signup_tv_label_phone"
-                    style="@style/FieldLabel"
-                    android:text="@string/signup_label_phone" />
-                <TextView
-                    android:id="@+id/activity_signup_tv_badge_phone"
-                    style="@style/BadgeRequired" />
-            </LinearLayout>
-
-            <LinearLayout style="@style/InputRow">
-                <ImageView
-                    style="@style/InputIcon"
-                    android:contentDescription="@null"
-                    android:src="@drawable/ic_phone" />
-                <EditText
-                    android:id="@+id/activity_signup_et_phone"
-                    style="@style/InputText"
-                    android:autofillHints="phone"
-                    android:hint="@string/signup_hint_phone"
-                    android:imeOptions="actionNext"
-                    android:inputType="phone" />
-            </LinearLayout>
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:gravity="center_vertical"
-                android:orientation="horizontal">
-                <TextView
-                    android:id="@+id/activity_signup_tv_label_purok"
-                    style="@style/FieldLabel"
-                    android:text="@string/signup_label_purok" />
-                <TextView
-                    android:id="@+id/activity_signup_tv_badge_purok"
-                    style="@style/BadgeOptional" />
-            </LinearLayout>
-
-            <LinearLayout style="@style/InputRow">
-                <ImageView
-                    style="@style/InputIcon"
-                    android:contentDescription="@null"
-                    android:src="@drawable/ic_location" />
-                <EditText
-                    android:id="@+id/activity_signup_et_purok"
-                    style="@style/InputText"
-                    android:autofillHints="postalAddress"
-                    android:hint="@string/signup_hint_purok"
-                    android:imeOptions="actionNext"
-                    android:inputType="textPostalAddress" />
             </LinearLayout>
 
             <LinearLayout
@@ -229,12 +201,39 @@
                     style="@style/InputText"
                     android:autofillHints="newPassword"
                     android:hint="••••••••••••"
-                    android:imeOptions="actionDone"
+                    android:imeOptions="actionNext"
                     android:inputType="textPassword" />
                 <ImageView
                     android:id="@+id/activity_signup_iv_toggle_confirm_password"
                     style="@style/ToggleIcon"
                     android:contentDescription="@null" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+                <TextView
+                    android:id="@+id/activity_signup_tv_label_id_path"
+                    style="@style/FieldLabel"
+                    android:text="@string/signup_label_id_path" />
+                <TextView
+                    android:id="@+id/activity_signup_tv_badge_id_path"
+                    style="@style/BadgeOptional" />
+            </LinearLayout>
+
+            <LinearLayout style="@style/InputRow">
+                <ImageView
+                    style="@style/InputIcon"
+                    android:contentDescription="@null"
+                    android:src="@drawable/ic_shield" />
+                <EditText
+                    android:id="@+id/activity_signup_et_id_path"
+                    style="@style/InputText"
+                    android:hint="@string/signup_hint_id_path"
+                    android:imeOptions="actionDone"
+                    android:inputType="text" />
             </LinearLayout>
 
             <!-- Terms and conditions -->
