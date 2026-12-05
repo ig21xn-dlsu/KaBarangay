@@ -103,6 +103,25 @@ public final class ApiClient {
         });
     }
 
+    public static void createComplaint(String complaintType, String description,
+                                       String token, Callback cb) {
+        if (token == null || token.trim().isEmpty()) {
+            deliverError(cb, "Please log in again before submitting a complaint.", false);
+            return;
+        }
+
+        JSONObject body = new JSONObject();
+        try {
+            body.put("complaintType", complaintType);
+            body.put("description", description);
+        } catch (JSONException e) {
+            deliverError(cb, e.getMessage(), false);
+            return;
+        }
+
+        postAuthenticatedJson("/api/complaints", body, token, cb);
+    }
+
     public static void createDocumentRequest(Context context, String docType, String receiptNumber,
                                              Uri receiptUri, String token, Callback cb) {
         if (token == null || token.trim().isEmpty()) {
