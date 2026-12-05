@@ -381,6 +381,13 @@ public class ProfileActivity extends AppCompatActivity {
                 Toast.makeText(this, "Bukas ang Desk 2 Lunes - Biyernes, 8:00 AM - 5:00 PM", Toast.LENGTH_LONG).show()
             );
         }
+
+        findViewById(R.id.btnLogout).setOnClickListener(v -> {
+            new SessionManager(this).clear();
+            Intent intent = new Intent(this, LoginActivity.class);
+            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+            startActivity(intent);
+        });
     }
 
     private void openAvatarPicker() {
