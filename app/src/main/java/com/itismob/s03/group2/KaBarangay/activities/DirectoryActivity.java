@@ -51,14 +51,14 @@ public class DirectoryActivity extends AppCompatActivity {
         });
     }
 
-    private void setupOfficialCall(int officialViewId, String demoNumber) {
+    private void setupOfficialCall(int officialViewId, String phoneNumber) {
         View official = findViewById(officialViewId);
         TextView phone = official.findViewById(R.id.tvOfficialPhone);
         ImageView callButton = official.findViewById(R.id.btnOfficialCall);
 
-        phone.setText("DEMO ONLY • " + demoNumber);
-        callButton.setContentDescription("Open dialer with demo number " + demoNumber);
-        callButton.setOnClickListener(v -> dial(demoNumber.replaceAll("[^+0-9]", "")));
+        phone.setText(phoneNumber);
+        callButton.setContentDescription("Call " + phoneNumber);
+        callButton.setOnClickListener(v -> dial(phoneNumber.replaceAll("[^+0-9]", "")));
     }
 
     private void dial(String number) {
