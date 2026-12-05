@@ -421,7 +421,7 @@
                         android:layout_marginStart="30dp"
                         android:layout_marginTop="6dp"
                         android:lineSpacingExtra="2dp"
-                        android:text="Ang mga opisyal na dokumento ay ipinagkakaloob lamang sa mga beripikadong residente ng ITISMOB. Tiyaking aktibo ang iyong account bago mag-aplay."
+                        android:text="Ang mga opisyal na dokumento ay ipinagkakaloob lamang sa mga beripikadong residente ng barangay na ito. Tiyaking aktibo ang iyong account bago mag-aplay."
                         android:textColor="@color/text_gray_green"
                         android:textSize="13sp" />
                 </LinearLayout>
