@@ -2,10 +2,14 @@ package com.itismob.s03.group2.KaBarangay.activities;
 
 import android.content.Intent;
 import android.os.Bundle;
+import android.text.Html;
+import android.view.MotionEvent;
 import android.view.View;
+import android.view.ViewParent;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
+import android.text.method.LinkMovementMethod;
 
 import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AppCompatActivity;
@@ -17,6 +21,12 @@ import com.itismob.s03.group2.KaBarangay.R;
 import com.itismob.s03.group2.KaBarangay.network.ApiClient;
 import com.itismob.s03.group2.KaBarangay.session.SessionManager;
 
+import org.osmdroid.config.Configuration;
+import org.osmdroid.tileprovider.tilesource.TileSourceFactory;
+import org.osmdroid.util.GeoPoint;
+import org.osmdroid.views.MapView;
+import org.osmdroid.views.overlay.Marker;
+
 import org.json.JSONArray;
 import org.json.JSONObject;
 
@@ -24,6 +34,7 @@ public class HomeActivity extends AppCompatActivity {
 
     private LinearLayout btnDocRequests, btnComplaints, btnEquipment, btnDirectory;
     private LinearLayout navSaklolo, navProfile;
+    private MapView mapView;
     private ImageView btnPrevAnnouncement, btnNextAnnouncement;
     private TextView tvCarouselCounter, tvAnnouncementBadge, tvAnnouncementTime, tvAnnouncementTitle, tvAnnouncementBody;
     private TextView btnViewStatus, tvGreeting;
@@ -61,14 +72,60 @@ public class HomeActivity extends AppCompatActivity {
             });
         }
 
+        setupMap();
+
         initViews();
         setupListeners();
+    }
+
+    private void setupMap() {
+        Configuration.getInstance().setUserAgentValue(getPackageName());
+        mapView = findViewById(R.id.mapView);
+        mapView.setTileSource(TileSourceFactory.MAPNIK);
+        mapView.setMultiTouchControls(true);
+
+        GeoPoint barangayHall = new GeoPoint(14.613396162387188, 121.06253366910896);
+        mapView.getController().setZoom(15.5);
+        mapView.getController().setCenter(barangayHall);
+
+        Marker marker = new Marker(mapView);
+        marker.setPosition(barangayHall);
+        marker.setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_BOTTOM);
+        marker.setTitle("Barangay Hall");
+        mapView.getOverlays().add(marker);
+        marker.showInfoWindow();
+
+        TextView attribution = findViewById(R.id.tvMapAttribution);
+        attribution.setText(Html.fromHtml(
+                "Map data &copy; <a href=\"https://www.openstreetmap.org/copyright\">OpenStreetMap contributors</a>",
+                Html.FROM_HTML_MODE_LEGACY));
+        attribution.setMovementMethod(LinkMovementMethod.getInstance());
+
+        mapView.setOnTouchListener((view, event) -> {
+            ViewParent parent = view.getParent();
+            if (parent != null) {
+                if (event.getAction() == MotionEvent.ACTION_DOWN) {
+                    parent.requestDisallowInterceptTouchEvent(true);
+                } else if (event.getAction() == MotionEvent.ACTION_UP
+                        || event.getAction() == MotionEvent.ACTION_CANCEL) {
+                    parent.requestDisallowInterceptTouchEvent(false);
+                }
+            }
+            return false;
+        });
     }
 
     @Override
     protected void onResume() {
         super.onResume();
+        if (mapView != null) mapView.onResume();
         loadLatestDocumentRequest();
+    }
+
+    @Override
+    protected void onPause() {
+        if (mapView != null) mapView.onPause();
+        super.onPause();
     }
 
     private void initViews() {

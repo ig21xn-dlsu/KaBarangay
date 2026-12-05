@@ -311,6 +311,39 @@
                 </LinearLayout>
             </LinearLayout>
 
+            <!-- SECTION: BARANGAY MAP -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="20dp"
+                android:orientation="vertical">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Mapa ng Barangay"
+                    android:textColor="#111111"
+                    android:textSize="15sp"
+                    android:textStyle="bold" />
+
+                <org.osmdroid.views.MapView
+                    android:id="@+id/mapView"
+                    android:layout_width="match_parent"
+                    android:layout_height="240dp"
+                    android:layout_marginTop="10dp"
+                    android:contentDescription="Mapa ng Barangay Hall"
+                    android:focusable="true" />
+
+                <TextView
+                    android:id="@+id/tvMapAttribution"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:text="Map data © OpenStreetMap contributors"
+                    android:textColor="@color/text_gray_green"
+                    android:textSize="11sp" />
+            </LinearLayout>
+
             <!-- SECTION 2: BARANGAY SERVICES (2x2 GRID) -->
             <RelativeLayout
                 android:layout_width="match_parent"
