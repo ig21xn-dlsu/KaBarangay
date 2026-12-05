@@ -122,6 +122,50 @@ public final class ApiClient {
         postAuthenticatedJson("/api/complaints", body, token, cb);
     }
 
+    public static void getHotlines(Callback cb) {
+        new Thread(() -> {
+            android.os.Handler mainHandler = new android.os.Handler(android.os.Looper.getMainLooper());
+            java.net.HttpURLConnection conn = null;
+            try {
+                java.net.URL url = new java.net.URL(BASE_URL + "/api/hotlines");
+                conn = (java.net.HttpURLConnection) url.openConnection();
+                conn.setRequestMethod("GET");
+                conn.setConnectTimeout(10000);
+                conn.setReadTimeout(10000);
+                conn.setRequestProperty("Accept", "application/json");
+
+                int status = conn.getResponseCode();
+                java.io.InputStream stream = (status >= 200 && status < 300)
+                        ? conn.getInputStream()
+                        : conn.getErrorStream();
+
+                StringBuilder sb = new StringBuilder();
+                if (stream != null) {
+                    try (java.io.BufferedReader reader = new java.io.BufferedReader(
+                            new java.io.InputStreamReader(stream, java.nio.charset.StandardCharsets.UTF_8))) {
+                        String line;
+                        while ((line = reader.readLine()) != null) {
+                            sb.append(line);
+                        }
+                    }
+                }
+
+                JSONObject json = new JSONObject(sb.toString());
+                if (status >= 200 && status < 300) {
+                    mainHandler.post(() -> cb.onSuccess(json));
+                } else {
+                    String msg = json.optString("message", "Failed to load hotlines.");
+                    mainHandler.post(() -> cb.onError(msg, false));
+                }
+            } catch (Exception e) {
+                String msg = e.getMessage() != null ? e.getMessage() : "Network error.";
+                mainHandler.post(() -> cb.onError(msg, true));
+            } finally {
+                if (conn != null) conn.disconnect();
+            }
+        }).start();
+    }
+
     public static void createDocumentRequest(Context context, String docType, String receiptNumber,
                                              Uri receiptUri, String token, Callback cb) {
         if (token == null || token.trim().isEmpty()) {
