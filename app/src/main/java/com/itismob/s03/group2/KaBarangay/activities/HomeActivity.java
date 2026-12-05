@@ -26,7 +26,7 @@ public class HomeActivity extends AppCompatActivity {
     private LinearLayout navSaklolo, navProfile;
     private ImageView btnPrevAnnouncement, btnNextAnnouncement;
     private TextView tvCarouselCounter, tvAnnouncementBadge, tvAnnouncementTime, tvAnnouncementTitle, tvAnnouncementBody;
-    private TextView btnViewStatus;
+    private TextView btnViewStatus, tvGreeting;
     private TextView tvActiveDocType, tvActiveDocRef, tvActiveDocStatus;
 
     private int currentAnnouncementIndex = 1;
@@ -93,6 +93,15 @@ public class HomeActivity extends AppCompatActivity {
         tvActiveDocType = findViewById(R.id.tvActiveDocType);
         tvActiveDocRef = findViewById(R.id.tvActiveDocRef);
         tvActiveDocStatus = findViewById(R.id.tvActiveDocStatus);
+
+        tvGreeting = findViewById(R.id.tvGreeting);
+        SessionManager session = new SessionManager(this);
+        if (tvGreeting != null) {
+            String name = session.getFullName();
+            if (name != null && !name.trim().isEmpty()) {
+                tvGreeting.setText("Magandang araw, " + name + "!");
+            }
+        }
     }
 
     private void loadLatestDocumentRequest() {

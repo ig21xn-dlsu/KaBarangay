@@ -67,6 +67,25 @@ public class ProfileActivity extends AppCompatActivity {
         tvProfileDocType = findViewById(R.id.tvProfileDocType);
         tvProfileDocRef = findViewById(R.id.tvProfileDocRef);
         tvProfileDocStatus = findViewById(R.id.tvProfileDocStatus);
+
+        TextView tvFullName = findViewById(R.id.tvFullName);
+        TextView tvResidentId = findViewById(R.id.tvResidentId);
+        SessionManager session = new SessionManager(this);
+        if (tvFullName != null) {
+            String name = session.getFullName();
+            if (name != null && !name.trim().isEmpty()) {
+                tvFullName.setText(name);
+            }
+        }
+        if (tvResidentId != null) {
+            String email = session.getEmail();
+            String citizenId = session.getCitizenId();
+            if (citizenId != null && !citizenId.trim().isEmpty()) {
+                tvResidentId.setText("Citizen ID: " + citizenId);
+            } else if (email != null && !email.trim().isEmpty()) {
+                tvResidentId.setText(email);
+            }
+        }
     }
 
     private void loadLatestDocumentRequest() {
@@ -184,16 +203,20 @@ public class ProfileActivity extends AppCompatActivity {
 
         // Action: Replace Uploaded ID
         if (btnReplaceID != null) {
-            btnReplaceID.setOnClickListener(v -> 
-                Toast.makeText(this, "Pumili ng bagong dokumento para sa beripikasyon", Toast.LENGTH_SHORT).show()
-            );
+            btnReplaceID.setOnClickListener(v -> {
+                Intent intent = new Intent(Intent.ACTION_GET_CONTENT);
+                intent.setType("image/*");
+                startActivity(Intent.createChooser(intent, "Pumili ng Bagong ID Document"));
+            });
         }
 
         // Action: Upload Valid ID Button
         if (btnUploadID != null) {
-            btnUploadID.setOnClickListener(v -> 
-                Toast.makeText(this, "Mag-browse ng ID File (JPG, PNG, PDF)", Toast.LENGTH_SHORT).show()
-            );
+            btnUploadID.setOnClickListener(v -> {
+                Intent intent = new Intent(Intent.ACTION_GET_CONTENT);
+                intent.setType("image/*");
+                startActivity(Intent.createChooser(intent, "Pumili ng Valid ID File"));
+            });
         }
 
         // Action: Office Schedule Information
